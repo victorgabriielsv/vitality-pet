@@ -19,6 +19,9 @@
   </fieldset>
 {% endmacro %}
 
+{% block acoes_topo %}
+  <a class="btn pri so-estreito" href="#novo" data-novo><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Novo serviço</a>
+{% endblock %}
 {% block content %}
   {% set ativos = servicos|selectattr('ativo')|list %}
   {% set inativos = servicos|rejectattr('ativo')|list %}
@@ -52,10 +55,6 @@
               </div>
               <b class="svc-nome">{{ s.nome }}</b>
               <p class="svc-desc">{{ s.descricao or 'Sem descrição.' }}</p>
-              <div class="svc-pe">
-                {% if s.modalidade in ('loja', 'ambos') %}<span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Loja</span>{% endif %}
-                {% if s.modalidade in ('casa', 'ambos') %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>{% endif %}
-              </div>
             </li>
           {% endfor %}
         </ul>
@@ -89,7 +88,6 @@
     <div id="svc-novo" class="modo">
       <div class="capa">
         <h2>Novo serviço</h2>
-        <p>Preço, duração e onde ele é feito.</p>
       </div>
       <div class="folha">
         <form method="post" class="form" id="novo">

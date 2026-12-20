@@ -156,7 +156,8 @@ document.addEventListener("DOMContentLoaded", () => {
     trocar(() => {
       const pl = $("#v-plaq");
       pl.textContent = d.pet.charAt(0);
-      pl.className = "plaq g c" + ((d.pet.length % 4) + 1);
+      // mesma conta do filtro Jinja `cor` (soma dos códigos % 6 + 1): o pet mantém a cor em todas as telas
+      pl.className = "plaq g c" + (([...d.pet].reduce((s, ch) => s + ch.codePointAt(0), 0) % 6) + 1);
       $("#v-pet").textContent = d.pet;
       $("#v-especie").textContent = d.especie;
       $("#v-tutor").textContent = "Tutor: " + d.tutor;
@@ -168,6 +169,8 @@ document.addEventListener("DOMContentLoaded", () => {
       $("#v-preco-l").hidden = !d.preco;
     });
     const form = $("#v-form");
+    form.hidden = d.remarca === "0";
+    $("#v-fechado").hidden = d.remarca !== "0";
     form.action = d.url;
     form.dataset.id = d.id;
     const dh = $("#v-dh");
@@ -245,4 +248,73 @@ const rolarDia = document.querySelector(".rolar-dia");
 const agoraLinha = rolarDia && rolarDia.querySelector(".agora");
 if (rolarDia && agoraLinha && rolarDia.scrollWidth > rolarDia.clientWidth) {
   rolarDia.scrollLeft = Math.max(0, agoraLinha.offsetLeft - rolarDia.clientWidth / 2);
+}
+
+/* ---- Hoje: lista do dia e rotas andam juntas ---- */
+const painelDia = document.querySelector(".painel-dia");
+if (painelDia) {
+  const todos = (s) => [...document.querySelectorAll(s)];
+  const seleciona = (id) => {
+    todos(".dia-lista li[data-id], .parada").forEach((el) => el.classList.toggle("sel", el.dataset.id === id));
+    todos(".dia-lista a[data-seleciona]").forEach((a) =>
+      a.dataset.seleciona === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    todos(".cartao").forEach((c) => (c.hidden = c.dataset.cartao !== id));
+    arrumaRotulos();
+  };
+  painelDia.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-seleciona]");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const li = a.closest("li");
+    if (li.classList.contains("sel")) return; // segundo clique abre a ficha
+    e.preventDefault();
+    seleciona(a.dataset.seleciona);
+  });
+  todos(".filtros button").forEach((b) =>
+    b.addEventListener("click", () => {
+      todos(".filtros button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      const f = b.dataset.filtro;
+      const mostra = (el) => f === "tudo" || (f === "casa" && el.dataset.tipo === "casa") ||
+        (f === "loja" && el.dataset.tipo === "loja") || f === "rota:" + el.dataset.rota;
+      todos(".dia-lista li[data-id]").forEach((li) => (li.hidden = !mostra(li)));
+      todos(".rota-linha").forEach((r) => (r.hidden = !(f === "tudo" || f === r.dataset.tipo || f === "rota:" + r.dataset.rota)));
+      const visivel = todos(".dia-lista li[data-id]").find((li) => !li.hidden);
+      if (visivel && !todos(".dia-lista li.sel").some((li) => !li.hidden)) seleciona(visivel.dataset.id);
+      arrumaRotulos();
+    }),
+  );
+
+  /* rótulos da trilha não se atropelam: trecho curto esconde o "livre"; parada colada tira o nome,
+     depois desce uma linha e, em último caso, some (o horário fica no title e na lista) */
+  const arrumaRotulos = () => {
+    todos(".trecho em").forEach((em) => {
+      em.classList.remove("oculto");
+      em.classList.toggle("oculto", em.offsetWidth > em.parentElement.offsetWidth - 8);
+    });
+    todos(".rota-linha:not([hidden]) .trilho").forEach((tr) => {
+      const linhas = [[], []]; // caixas já ocupadas em cima e embaixo
+      const livres = [...tr.querySelectorAll(".trecho em:not(.oculto)")].map((e) => e.getBoundingClientRect());
+      const bate = (b, lista) => lista.some((o) => b.left < o.right + 6 && o.left < b.right + 6 && b.top < o.bottom && o.top < b.bottom);
+      tr.querySelectorAll(".p-txt").forEach((t) => {
+        t.classList.remove("so-hora", "baixo", "oculto");
+        const tenta = () => bate(t.getBoundingClientRect(), linhas[t.classList.contains("baixo") ? 1 : 0].concat(livres));
+        if (tenta()) t.classList.add("so-hora");
+        if (tenta()) t.classList.add("baixo");
+        if (tenta()) { t.classList.add("oculto"); return; }
+        linhas[t.classList.contains("baixo") ? 1 : 0].push(t.getBoundingClientRect());
+      });
+    });
+  };
+  arrumaRotulos();
+  let espera;
+  addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(arrumaRotulos, 120); });
+  document.fonts?.ready.then(arrumaRotulos);
+}
+
+/* ---- celular: menu "Mais" da barra de baixo fecha com Esc, com toque fora ou ao escolher ---- */
+const mais = document.querySelector(".mais");
+if (mais) {
+  document.addEventListener("click", (e) => { if (mais.open && !mais.contains(e.target)) mais.open = false; });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && mais.open) { mais.open = false; mais.querySelector("summary").focus(); }
+  });
 }

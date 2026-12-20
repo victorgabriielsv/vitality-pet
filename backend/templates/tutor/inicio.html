@@ -18,7 +18,7 @@
   {% if p %}
     <article class="tiquete" aria-label="Próximo cuidado">
       <div class="tq-topo">
-        <span class="plaq g c{{ (p.pet|length % 4) + 1 }}" aria-hidden="true">{{ p.pet[:1] }}</span>
+        <span class="plaq g c{{ p.pet|cor }}" aria-hidden="true">{{ p.pet[:1] }}</span>
         <div><small>Próximo cuidado</small><h2>{{ p.servico or p.motivo or 'Atendimento' }} de {{ p.pet }}</h2></div>
       </div>
       <div class="tq-corte" aria-hidden="true"></div>
@@ -40,7 +40,7 @@
     </section>
   {% endif %}
   <section aria-labelledby="t-agenda">
-    <div class="t-secao"><h2 id="t-agenda">Agendados</h2><a class="btn pri mini" href="{{ url_for('tutor.agendar') }}"><svg class="i"><use href="#i-plus"/></svg>Agendar</a></div>
+    <div class="t-secao"><h2 id="t-agenda">Agendados</h2></div>
     <ul class="t-lista">
       {% for a in proximos %}
         <li class="t-ag {{ a.modalidade }}">
@@ -66,7 +66,7 @@
       {% for p in pets %}
         <li>
           <a href="{{ url_for('tutor.pet', id=p.id) }}">
-            <span class="plaq g c{{ (p.nome|length % 4) + 1 }}" aria-hidden="true">{{ p.nome[:1] }}</span>
+            <span class="plaq g c{{ p.nome|cor }}" aria-hidden="true">{{ p.nome[:1] }}</span>
             <b>{{ p.nome }}</b>
             <small>{{ p.especie }}{% if p.idade %}, {{ p.idade }}{% endif %}</small>
           </a>

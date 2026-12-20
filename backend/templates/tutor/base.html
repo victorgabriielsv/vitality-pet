@@ -3,18 +3,18 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <meta name="theme-color" content="#2B44C9">
+    <meta name="theme-color" content="#1A1F2B">
     <title>{% block titulo %}Meus pets{% endblock %} | Vitality Pet</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tutor.css') }}">
   </head>
-  <body class="tutor-app">
+  <body class="tutor-app{% if request.endpoint == 'tutor.agendar' %} sem-abas{% endif %}">
     {% include '_icones.html' %}
     {% set ep = request.endpoint %}
     <header class="t-topo">
       <a class="marca" href="{{ url_for('tutor.inicio') if session.get('tutor_id') else url_for('tutor.entrar') }}">
-        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#fff"/><circle cx="15" cy="5.5" r="2" fill="#2B44C9"/><circle cx="8.8" cy="13" r="1.9" fill="#2B44C9"/><circle cx="12.3" cy="9.6" r="1.8" fill="#2B44C9"/><circle cx="17.7" cy="9.6" r="1.8" fill="#2B44C9"/><circle cx="21.2" cy="13" r="1.9" fill="#2B44C9"/><path d="M10.5 19c0-2.6 2-4.6 4.5-4.6s4.5 2 4.5 4.6c0 1.7-1.6 2.6-4.5 2.6s-4.5-.9-4.5-2.6z" fill="#2B44C9"/></svg>
+        <svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#FFFFFF"/><circle cx="15" cy="5.5" r="2" fill="#1A1F2B"/><circle cx="8.8" cy="13" r="1.9" fill="#1A1F2B"/><circle cx="12.3" cy="9.6" r="1.8" fill="#1A1F2B"/><circle cx="17.7" cy="9.6" r="1.8" fill="#1A1F2B"/><circle cx="21.2" cy="13" r="1.9" fill="#1A1F2B"/><path d="M10.5 19c0-2.6 2-4.6 4.5-4.6s4.5 2 4.5 4.6c0 1.7-1.6 2.6-4.5 2.6s-4.5-.9-4.5-2.6z" fill="#1A1F2B"/></svg>
         <span>Vitality Pet</span>
       </a>
       {% if session.get('tutor_id') %}
@@ -32,7 +32,8 @@
       {% block content %}{% endblock %}
     </main>
 
-    {% if session.get('tutor_id') %}
+    {% if session.get('tutor_id') and ep != 'tutor.agendar' %}
+      {# no agendar, o botão Confirmar fica no lugar das abas #}
       <nav class="t-abas" aria-label="Menu">
         <a href="{{ url_for('tutor.inicio') }}" {% if ep in ('tutor.inicio', 'tutor.pet') %}aria-current="page"{% endif %}><svg class="i"><use href="#i-paw"/></svg>Meus pets</a>
         <a href="{{ url_for('tutor.agendar') }}" class="t-aba-agendar" {% if ep == 'tutor.agendar' %}aria-current="page"{% endif %}><svg class="i"><use href="#i-plus"/></svg>Agendar</a>

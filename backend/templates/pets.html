@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block titulo %}Pets{% endblock %}
 {% block layout_classe %}com-painel{% endblock %}
+{% block acoes_topo %}
+  <a class="btn pri so-estreito" href="#novo"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Novo pet</a>
+{% endblock %}
 {% block content %}
   <div class="topo"><h1>Pets</h1></div>
   <p class="resumo">Cada pet pertence a um tutor. Abra um pet para ver o histórico, as observações e as fotos.</p>
@@ -11,7 +14,7 @@
       {% for p in pets %}
         <li class="ag-item">
           <a class="abrir" href="{{ url_for('perfil_pet', id=p.id) }}"><span class="sr">Abrir a ficha de {{ p.nome }}</span></a>
-          <span class="plaq c{{ (p.nome|length % 4) + 1 }}" aria-hidden="true">{{ p.nome[:1] }}</span>
+          <span class="plaq c{{ p.nome|cor }}" aria-hidden="true">{{ p.nome[:1] }}</span>
           <span class="info"><span class="nome">{{ p.nome }}</span><small>{{ p.especie }}{% if p.raca %}, {{ p.raca }}{% endif %}{% if p.data_nascimento %}. Nasceu em {{ p.data_nascimento[8:10] }}/{{ p.data_nascimento[5:7] }}/{{ p.data_nascimento[:4] }}{% endif %}</small></span>
           <span class="lado"><span class="selo neutro">Tutor: {{ p.tutor }}</span></span>
         </li>

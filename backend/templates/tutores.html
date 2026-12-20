@@ -11,7 +11,7 @@
       <ul class="lista">
         {% for p in pets_achados %}
           <li>
-            <span class="plaq c{{ (p.nome|length % 4) + 1 }}" aria-hidden="true">{{ p.nome[:1] }}</span>
+            <span class="plaq c{{ p.nome|cor }}" aria-hidden="true">{{ p.nome[:1] }}</span>
             <span class="info"><a class="nome" href="{{ url_for('perfil_pet', id=p.id) }}">{{ p.nome }}</a><small>{{ p.especie }}{% if p.raca %}, {{ p.raca }}{% endif %}. Tutor: {{ p.tutor }}</small></span>
             <span class="lado"><a class="btn sec mini" href="{{ url_for('perfil_pet', id=p.id) }}">Abrir ficha</a></span>
           </li>

@@ -37,6 +37,8 @@ app.config.from_object(Config)
 init_db(app.config["DATABASE_PATH"], app.config["SQL_SCRIPT_PATH"])
 migrar(app.config["DATABASE_PATH"])
 app.jinja_env.filters["brl"] = brl
+# Cor fixa da plaquinha de cada pet (1 a 6), igual em todas as telas
+app.jinja_env.filters["cor"] = lambda nome: sum(map(ord, nome or "")) % 6 + 1
 from portal import bp as portal_bp  # noqa: E402  (área do tutor)
 
 app.register_blueprint(portal_bp)
@@ -94,7 +96,7 @@ def logout():
     return redirect(url_for("login"))
 
 
-H_INI, H_FIM = 8, 18  # janela da rota do dia na tela Hoje
+H_INI, H_FIM = 8, 19  # janela da rota do dia na tela Hoje
 
 
 def _faixa_pos(dh, dur_min):
@@ -114,7 +116,9 @@ def dashboard():
     dia = query(
         """SELECT a.id,a.data_hora,a.status,a.modalidade,a.motivo,a.endereco,a.profissional_id,
                   s.nome servico,s.preco,COALESCE(s.duracao_min,30) dur,pr.nome profissional,
-                  t.nome tutor,p.id pet_id,p.nome pet
+                  t.nome tutor,t.telefone,p.id pet_id,p.nome pet,p.especie,p.raca,
+                  (SELECT c.foto FROM acompanhamentos c JOIN agendamentos a2 ON a2.id=c.agendamento_id
+                    WHERE a2.pet_id=p.id AND c.foto IS NOT NULL ORDER BY c.criado_em DESC LIMIT 1) foto
              FROM agendamentos a JOIN tutores t ON t.id=a.tutor_id JOIN pets p ON p.id=a.pet_id
              LEFT JOIN servicos s ON s.id=a.servico_id LEFT JOIN profissionais pr ON pr.id=a.profissional_id
             WHERE a.data_hora>=? AND a.data_hora<? AND a.status!='Cancelado'
@@ -146,6 +150,26 @@ def dashboard():
                 livre = (prox["dh"] - fim_ant).total_seconds() / 60
                 if livre > 0:
                     prox["trajeto"] = _faixa_pos(fim_ant, min(livre, DESLOCAMENTO_MIN))
+
+    # Rotas das visitas em casa: paradas em ordem e o tempo livre entre uma e outra
+    rotas = []
+    for f in faixas:
+        if f["tipo"] != "casa" or not f["itens"]:
+            continue
+        minutos, trechos = [None], []
+        for ant, prox in zip(f["itens"], f["itens"][1:]):
+            fim_ant = ant["dh"] + timedelta(minutes=ant["dur"])
+            m = max(0, int((prox["dh"] - fim_ant).total_seconds() // 60))
+            txt = f"{m} min" if m < 60 else f"{m // 60} h" + (f" {m % 60:02d}" if m % 60 else "")
+            minutos.append(txt)
+            if m:
+                trechos.append({"pos": _faixa_pos(fim_ant, m), "txt": txt + " livre"})
+        rotas.append({"nome": f["nome"], "itens": f["itens"], "minutos": minutos, "trechos": trechos})
+    for n, a in enumerate(dia, 1):
+        a["ordem"] = n
+    # Destaque: o próximo atendimento ainda por fazer hoje, senão o primeiro do dia
+    sel = next((a for a in dia if a["status"] == "Agendado" and a["dh"] >= agora - timedelta(minutes=a["dur"])), None) \
+        or (dia[0] if dia else None)
 
     proximo = query(
         """SELECT a.id,a.data_hora,a.modalidade,a.motivo,a.endereco,s.nome servico,pr.nome profissional,
@@ -204,7 +228,7 @@ def dashboard():
     if H_INI <= agora.hour < H_FIM:
         agora_pos = _faixa_pos(agora, 0)[0]
     return render_template(
-        "dashboard.html", faixas=faixas, resumo=resumo, proximo=proximo, ultima_foto=ultima_foto,
+        "dashboard.html", faixas=faixas, rotas=rotas, eixo=[(h, round((h - H_INI) / (H_FIM - H_INI) * 100, 2)) for h in range(H_INI, H_FIM + 1)], dia=dia, sel=sel, resumo=resumo, proximo=proximo, ultima_foto=ultima_foto,
         atencao=atencao, agora_pos=agora_pos, agora_txt=agora.strftime("%H:%M"),
         horas=[(h, round((h - H_INI) / (H_FIM - H_INI) * 100, 2)) for h in range(H_INI, H_FIM + 1, 2)],
     )
@@ -439,6 +463,10 @@ def agendamentos():
 @app.route("/agendamentos/<int:id>/atualizar", methods=["POST"])
 @login_required
 def atualizar_agendamento(id):
+    a = query("SELECT status FROM agendamentos WHERE id=?", (id,), fetchone=True)
+    if a and a["status"] == "Concluído":
+        flash("Esse atendimento já foi concluído e não pode ser remarcado.", "danger")
+        return redirect(url_for("agendamentos", abrir=id))
     query(
         "UPDATE agendamentos SET data_hora=? WHERE id=?",
         (norm_dt(request.form["data_hora"]), id),

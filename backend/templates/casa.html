@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block titulo %}Vitality em Casa{% endblock %}
 {% block layout_classe %}com-painel{% endblock %}
+{% block acoes_topo %}
+  <a class="btn pri so-estreito" href="#novo"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Pedir visita</a>
+{% endblock %}
 {% block content %}
   {% set ativas = visitas|rejectattr('status', 'equalto', 'Cancelado')|list %}
   <div class="topo">
@@ -20,7 +23,7 @@
     {% if ativas %}
       {{ ativas|length }} {{ 'visita' if ativas|length == 1 else 'visitas' }} na rua, {{ ativas|sum(attribute='preco')|brl }} previstos.
     {% else %}
-      nenhuma visita marcada. Use o painel ao lado para pedir a primeira.
+      nenhuma visita marcada. Use o formulário <a href="#novo">Pedir visita</a> para marcar a primeira.
     {% endif %}
   </p>
 
@@ -36,27 +39,30 @@
         </header>
         <ol class="visitas">
           {% for v in minhas %}
-            <li class="visita {{ {'Concluído':'feita','Cancelado':'cancelada'}.get(v.status, '') }}">
-              <div class="v-topo">
+            {% set estado = {'Concluído':'feita','Cancelado':'cancelada'}.get(v.status, 'pendente') %}
+            <li class="visita {{ estado }}">
+              <div class="v-quando">
                 <span class="hora">{{ v.data_hora[11:16] }}</span>
                 <span class="v-dur">{{ v.duracao_min }} min</span>
-                {% if v.status != 'Agendado' %}<span class="selo {{ 'concluido' if v.status == 'Concluído' else 'cancelado' }}">{{ v.status }}</span>{% endif %}
+                <span class="v-estado">{% if v.status == 'Concluído' %}<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Feito{% elif v.status == 'Cancelado' %}Cancelada{% else %}A fazer{% endif %}</span>
               </div>
-              <div class="v-pet">
-                <span class="plaq c{{ (v.pet|length % 4) + 1 }}" aria-hidden="true">{{ v.pet[:1] }}</span>
-                <span><b><a href="{{ url_for('perfil_pet', id=v.pet_id) }}">{{ v.pet }}</a></b><small>{% if v.origem == 'tutor' %}Pelo app · {% endif %}{{ v.servico or v.motivo or 'Atendimento' }}{% if v.preco is not none %}, {{ v.preco|brl }}{% endif %}</small></span>
-              </div>
-              <p class="v-end"><svg class="i"><use href="#i-pin"/></svg>{{ v.endereco or 'Endereço não informado' }}</p>
-              <p class="v-tutor"><svg class="i"><use href="#i-user"/></svg>{{ v.tutor }}{% if v.telefone %}, {{ v.telefone }}{% endif %}</p>
-              {% if v.status == 'Concluído' %}
-                <div class="v-acoes"><a class="btn sec mini" href="{{ url_for('perfil_pet', id=v.pet_id) }}#acomp"><svg class="i"><use href="#i-camera"/></svg>Fotos e observações</a></div>
-              {% endif %}
-              {% if v.status == 'Agendado' %}
-                <div class="v-acoes">
-                  <form method="post" action="{{ url_for('status_visita', id=v.id) }}"><input type="hidden" name="status" value="Concluído"><button class="btn sec mini"><svg class="i"><use href="#i-check"/></svg>Concluir</button></form>
-                  <form method="post" action="{{ url_for('status_visita', id=v.id) }}" onsubmit="return confirm('Cancelar a visita de {{ v.pet|e }} às {{ v.data_hora[11:16] }}?');"><input type="hidden" name="status" value="Cancelado"><button class="btn perigo mini">Cancelar</button></form>
+              <div class="v-corpo">
+                <div class="v-pet">
+                  <span class="plaq c{{ v.pet|cor }}" aria-hidden="true">{{ v.pet[:1] }}</span>
+                  <span><b><a href="{{ url_for('perfil_pet', id=v.pet_id) }}">{{ v.pet }}</a></b><small>{{ v.servico or v.motivo or 'Atendimento' }}{% if v.preco is not none %}, {{ v.preco|brl }}{% endif %}{% if v.origem == 'tutor' %}. Pedido pelo app{% endif %}</small></span>
                 </div>
-              {% endif %}
+                <p class="v-end"><svg class="i"><use href="#i-pin"/></svg>{{ v.endereco or 'Endereço não informado' }}</p>
+                <p class="v-tutor"><svg class="i"><use href="#i-user"/></svg>{{ v.tutor }}{% if v.telefone %}, {{ v.telefone }}{% endif %}</p>
+                {% if v.status == 'Concluído' %}
+                  <div class="v-acoes"><a class="v-link" href="{{ url_for('perfil_pet', id=v.pet_id) }}#acomp"><svg class="i"><use href="#i-camera"/></svg>Fotos e observações</a></div>
+                {% endif %}
+                {% if v.status == 'Agendado' %}
+                  <div class="v-acoes">
+                    <form method="post" action="{{ url_for('status_visita', id=v.id) }}"><input type="hidden" name="status" value="Concluído"><button class="btn sec mini"><svg class="i"><use href="#i-check"/></svg>Concluir</button></form>
+                    <form method="post" action="{{ url_for('status_visita', id=v.id) }}" onsubmit="return confirm('Cancelar a visita de {{ v.pet|e }} às {{ v.data_hora[11:16] }}?');"><input type="hidden" name="status" value="Cancelado"><button class="btn perigo mini">Cancelar</button></form>
+                  </div>
+                {% endif %}
+              </div>
             </li>
             {% if not loop.last and v.status != 'Cancelado' %}<li class="desloc" aria-hidden="true"><svg class="i"><use href="#i-car"/></svg>30 min de deslocamento</li>{% endif %}
           {% else %}
@@ -65,7 +71,7 @@
         </ol>
       </article>
     {% else %}
-      <div class="bloco vazio"><b>Ninguém da equipe atende em casa</b>Cadastre um profissional no painel ao lado.</div>
+      <div class="bloco vazio"><b>Ninguém da equipe atende em casa</b>Cadastre um profissional no formulário <a href="#novo">Pedir visita</a>.</div>
     {% endfor %}
   </section>
 {% endblock %}
@@ -74,7 +80,7 @@
   <aside class="cart" id="painel" aria-labelledby="t-pedir">
     <div class="capa">
       <div class="capa-linha">
-        <span class="ic-capa casa" aria-hidden="true"><svg class="i"><use href="#i-home"/></svg></span>
+        <span class="ic-capa" aria-hidden="true"><svg class="i"><use href="#i-home"/></svg></span>
         <div><h2 id="t-pedir">Pedir visita</h2><p>O profissional vai até a casa do tutor.</p></div>
       </div>
     </div>
@@ -126,7 +132,7 @@
         <ul class="equipe-lista">
           {% for pr in equipe %}
             <li><span class="av mini" aria-hidden="true">{{ pr.nome[:1] }}</span><span>{{ pr.nome }}<small>{{ pr.telefone or 'Sem telefone' }}</small></span>
-              <span class="tag {{ 'casa' if pr.atende_casa else 'loja' }}">{{ 'Vai até a casa' if pr.atende_casa else 'Só na loja' }}</span></li>
+              <span class="local {{ 'casa' if pr.atende_casa else 'loja' }}"><svg class="i"><use href="#{{ 'i-home' if pr.atende_casa else 'i-store' }}"/></svg>{{ 'Vai até a casa' if pr.atende_casa else 'Só na loja' }}</span></li>
           {% endfor %}
         </ul>
         <details class="add-prof">

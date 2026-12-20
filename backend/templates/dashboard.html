@@ -1,152 +1,161 @@
 {% extends "base.html" %}
 {% block titulo %}Hoje{% endblock %}
 {% block acoes_topo %}
-  <a class="btn sec" href="{{ url_for('casa') }}#novo"><svg class="i"><use href="#i-home"/></svg>Pedir visita</a>
+  <a class="btn sec so-largo" href="{{ url_for('casa') }}#novo"><svg class="i"><use href="#i-home"/></svg>Pedir visita</a>
   <a class="btn pri" href="{{ url_for('agendamentos') }}#novo"><svg class="i"><use href="#i-plus"/></svg>Novo agendamento</a>
 {% endblock %}
+
+{% macro retrato(a, cls='') %}
+  {% if a.foto %}<img class="ret {{ cls }}" src="{{ url_for('foto', nome=a.foto) }}" alt="" loading="lazy">
+  {% else %}<span class="ret plaq c{{ a.pet|cor }} {{ cls }}" aria-hidden="true">{{ a.pet[:1] }}</span>{% endif %}
+{% endmacro %}
+
+{% macro onde(a) %}
+  {%- if a.modalidade == 'casa' -%}{{ a.endereco or 'Endereço não informado' }}{% if a.profissional %}. Com {{ a.profissional.split(' ')[0] }}{% endif %}
+  {%- else -%}Na loja{% if a.profissional %}. Com {{ a.profissional.split(' ')[0] }}{% endif %}{%- endif -%}
+{% endmacro %}
+
+{% macro item_dia(a, sel) %}
+  <li data-id="{{ a.id }}" data-tipo="{{ 'casa' if a.modalidade == 'casa' else 'loja' }}" data-rota="{{ a.profissional.split(' ')[0] if a.profissional and a.modalidade == 'casa' else ('Sem profissional' if a.modalidade == 'casa' else '') }}"
+      class="{{ 'feito' if a.status == 'Concluído' }}{{ ' sel' if sel and a.id == sel.id }}">
+    <a class="d-linha" href="{{ url_for('perfil_pet', id=a.pet_id) }}" data-seleciona="{{ a.id }}" {% if sel and a.id == sel.id %}aria-current="true"{% endif %}>
+      <span class="d-hora">{% if a.status == 'Concluído' %}<svg class="i" aria-label="Feito"><use href="#i-check"/></svg>{% endif %}{{ a.data_hora[11:16] }}</span>
+      {{ retrato(a) }}
+      <span class="d-txt">
+        <b>{{ a.pet }}</b><span class="d-svc">, {{ (a.servico or a.motivo or 'atendimento')|lower }}</span>
+        <small><span class="local {{ 'casa' if a.modalidade == 'casa' else 'loja' }}"><svg class="i"><use href="#{{ 'i-home' if a.modalidade == 'casa' else 'i-store' }}"/></svg>{{ 'Em casa' if a.modalidade == 'casa' else 'Na loja' }}</span>
+          {%- if a.modalidade == 'casa' %} {{ a.endereco or 'Endereço não informado' }}{% endif %}
+          {%- if a.profissional %}{{ ',' if a.modalidade == 'casa' }} <span class="nw">com {{ a.profissional.split(' ')[0] }}</span>{% endif %}</small>
+      </span>
+    </a>
+  </li>
+{% endmacro %}
+
 {% block content %}
   <div class="hoje-cab">
-    <div>
-      <h1 class="titulo" data-hoje>Hoje</h1>
-      <p class="sub">
-        Olá, <b>{{ session.get('user_name', '').split(' ')[0] }}</b>.
-        {% if resumo.total %}Hoje {{ 'é' if resumo.total == 1 else 'são' }} <b>{{ resumo.total }} {{ 'atendimento' if resumo.total == 1 else 'atendimentos' }}</b>: {{ resumo.total - resumo.casa }} na loja e {{ resumo.casa }} na casa dos tutores.
-        {% else %}Nenhum atendimento marcado para hoje.{% endif %}
-      </p>
-    </div>
-    <div class="cifras">
-      <div><b>{{ resumo.feitos }}</b>{{ 'feito' if resumo.feitos == 1 else 'feitos' }}</div>
-      <div><b>{{ resumo.casa }}</b>em casa</div>
-      <div><b>{{ resumo.previsto|brl }}</b>previsto hoje</div>
-    </div>
+    <h1 class="titulo" data-hoje>Hoje</h1>
+    <p class="sub">
+      {% if resumo.total %}{{ resumo.total }} {{ 'atendimento' if resumo.total == 1 else 'atendimentos' }} hoje: {{ resumo.total - resumo.casa }} na loja e {{ resumo.casa }} na casa dos tutores.
+      {% else %}Nenhum atendimento hoje.{% endif %}
+    </p>
   </div>
 
-  <div class="hoje-grade">
-    {% set p = proximo %}
-    {% if p %}
-      <article class="bilhete" aria-label="Próximo atendimento">
-        {% if p.foto %}
-          <img class="b-foto" src="{{ url_for('foto', nome=p.foto.foto) }}" alt="Foto de {{ p.pet }}">
-        {% else %}
-          <div class="b-foto c{{ (p.pet|length % 4) + 1 }}" aria-hidden="true"><span>{{ p.pet[:1] }}</span></div>
+  {% if dia %}
+  <div class="filtros" role="group" aria-label="Mostrar" data-scroll>
+    <button type="button" aria-pressed="true" data-filtro="tudo">Tudo <span>{{ resumo.total }}</span></button>
+    <button type="button" aria-pressed="false" data-filtro="casa">Em casa <span>{{ resumo.casa }}</span></button>
+    <button type="button" aria-pressed="false" data-filtro="loja">Na loja <span>{{ resumo.total - resumo.casa }}</span></button>
+    {% for r in rotas %}<button type="button" aria-pressed="false" data-filtro="rota:{{ r.nome }}">{{ r.nome }} <span>{{ r.itens|length }}</span></button>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="painel-dia">
+    {% set a_seguir = dia|rejectattr('status', 'equalto', 'Concluído')|list %}
+    {% set feitos_dia = dia|selectattr('status', 'equalto', 'Concluído')|list %}
+    <div class="dia-lista">
+      {% if dia %}
+        {% if a_seguir %}
+          <section class="dia-grupo" aria-labelledby="g-seguir">
+            <h2 class="dia-grupo-t" id="g-seguir">A seguir</h2>
+            <ol aria-label="Ainda por fazer, em ordem de horário">{% for a in a_seguir %}{{ item_dia(a, sel) }}{% endfor %}</ol>
+          </section>
         {% endif %}
-        <div class="b-meio">
-          <span class="b-quando">{{ p.quando }}</span>
-          <h2>{{ p.pet }}, {{ (p.servico or p.motivo or 'atendimento')|lower }}</h2>
-          <p>{{ p.especie }}{% if p.raca %} {{ p.raca }}{% endif %} de {{ p.tutor }}.
-            {% if p.ultimo %}Última vez: {{ p.ultimo.servico|lower }} {{ 'em casa' if p.ultimo.modalidade == 'casa' else 'na loja' }}, {{ p.ultimo.data_hora[8:10] }}/{{ p.ultimo.data_hora[5:7] }}.{% else %}Primeira vez com a gente.{% endif %}</p>
-          <div class="b-selos">
-            {% if p.modalidade == 'casa' %}
-              <span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>
-              {% if p.endereco %}<span class="b-onde"><svg class="i"><use href="#i-pin"/></svg>{{ p.endereco }}</span>{% endif %}
-            {% else %}
-              <span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Na loja</span>
-            {% endif %}
-            {% if p.profissional %}<span class="b-onde"><svg class="i"><use href="#i-user"/></svg>Com {{ p.profissional }}</span>{% endif %}
-          </div>
-        </div>
-        <div class="b-canhoto">
-          <span class="b-hora">{{ p.data_hora[11:16] }}</span>
-          {% if p.modalidade == 'casa' %}
-            <a class="btn claro" href="{{ url_for('casa', dia=p.data_hora[:10]) }}">Ver no Em Casa</a>
-          {% else %}
-            <a class="btn claro" href="{{ url_for('agendamentos') }}?abrir={{ p.id }}">Abrir na agenda</a>
-          {% endif %}
-          <a class="btn vidro" href="{{ url_for('perfil_pet', id=p.pet_id) }}">Ficha do pet</a>
-        </div>
-      </article>
-    {% else %}
-      <article class="bilhete vazio-b">
-        <div class="b-meio">
-          <span class="b-quando">Agenda livre</span>
-          <h2>Nenhum atendimento marcado daqui pra frente.</h2>
-          <p>Marque um horário na loja ou peça uma visita em casa.</p>
-        </div>
-        <div class="b-canhoto">
-          <a class="btn claro" href="{{ url_for('agendamentos') }}#novo">Novo agendamento</a>
-        </div>
-      </article>
-    {% endif %}
-
-    <section class="bloco foto-bloco" aria-labelledby="t-foto">
-      <h2 id="t-foto">Última foto enviada</h2>
-      {% if ultima_foto %}
-        <a class="foto-dia" href="{{ url_for('perfil_pet', id=ultima_foto.pet_id) }}#historico">
-          <img src="{{ url_for('foto', nome=ultima_foto.foto) }}" alt="{{ ultima_foto.pet }} depois do atendimento" loading="lazy">
-          <span><b>{{ ultima_foto.pet }}</b> depois de {{ (ultima_foto.servico or 'atendimento')|lower }}{{ ' em casa' if ultima_foto.modalidade == 'casa' else '' }}. O tutor já vê no app.</span>
-        </a>
+        {% if feitos_dia %}
+          <section class="dia-grupo feitos" aria-labelledby="g-feitos">
+            <h2 class="dia-grupo-t" id="g-feitos">Feitos</h2>
+            <ol aria-label="Já feitos hoje, em ordem de horário">{% for a in feitos_dia %}{{ item_dia(a, sel) }}{% endfor %}</ol>
+          </section>
+        {% endif %}
       {% else %}
-        <div class="foto-vazia">
-          <svg class="i"><use href="#i-camera"/></svg>
-          <p>Depois de um atendimento, mande a foto pela ficha do pet. Ela aparece aqui e na área do tutor.</p>
+        <div class="dia-vazio">
+          <p>Nenhum atendimento hoje. Marque um horário na loja ou peça uma visita em casa.</p>
+          <a class="btn pri" href="{{ url_for('agendamentos') }}#novo">Novo agendamento</a>
         </div>
       {% endif %}
-    </section>
+    </div>
 
-    <section class="rota larga" aria-labelledby="t-rota">
-      <div class="rota-cab">
-        <h2 id="t-rota">O dia na loja e na rua</h2>
-        <p>Das {{ horas[0][0] }}h às {{ horas[-1][0] }}h. Clique num atendimento para abrir.</p>
-        <div class="leg"><span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Loja</span><span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span></div>
+    <section class="mapa" aria-labelledby="t-mapa">
+      <div class="mapa-cab">
+        <h2 id="t-mapa">Rotas de hoje</h2>
       </div>
-      <div class="rolar-dia">
-        <div class="linha-dia" style="--agora: {{ agora_pos if agora_pos is not none else 0 }}">
-          <div class="horas" aria-hidden="true">{% for h, x in horas %}<span style="left: {{ x }}%">{{ h }}h</span>{% endfor %}</div>
-          {% for f in faixas %}
-            <div class="faixa-nome">
-              <b><svg class="i"><use href="#{{ 'i-store' if f.tipo == 'loja' else 'i-car' }}"/></svg>{{ f.nome }}</b>{{ f.sub }}
-            </div>
-            <div class="faixa">
-              {% for a in f.itens %}
-                {% if a.trajeto %}
-                  <div class="trajeto" style="left: {{ a.trajeto[0] }}%; width: {{ a.trajeto[1] }}%; --o: {{ loop.index }}" title="30 min reservados para o trajeto até a próxima casa">
-                    <span class="tag-traj"><svg class="i"><use href="#i-car"/></svg>trajeto</span>
-                  </div>
-                {% endif %}
-                <a class="ev {{ 'casa' if a.modalidade == 'casa' else 'loja' }}{{ ' curto' if a.curto }}{{ ' feito' if a.status == 'Concluído' }}"
-                   style="left: {{ a.left }}%; width: calc({{ a.width }}% - 4px); --o: {{ loop.index }}"
-                   href="{{ url_for('casa', dia=a.data_hora[:10]) if a.modalidade == 'casa' else url_for('agendamentos') ~ '?abrir=' ~ a.id }}"
-                   title="{{ a.data_hora[11:16] }}, {{ a.pet }}: {{ a.servico or a.motivo or 'Atendimento' }}{{ ' (feito)' if a.status == 'Concluído' }}">
-                  <span class="plaq c{{ (a.pet|length % 4) + 1 }}" aria-hidden="true">{{ a.pet[:1] }}</span>
-                  <span class="txt"><b>{{ a.pet }}</b><span>{{ a.data_hora[11:16] }} {{ a.servico or a.motivo or 'Atendimento' }}</span></span>
-                </a>
-              {% endfor %}
-            </div>
-          {% endfor %}
-          {% if agora_pos is not none %}<div class="agora" aria-hidden="true"><span>{{ agora_txt }}</span></div>{% endif %}
-        </div>
-      </div>
-      {% if not resumo.total %}
-        <p class="rota-vazia">Dia livre. Os atendimentos de hoje aparecem nesta linha, com as visitas de cada profissional.</p>
-      {% endif %}
-    </section>
-
-    <section class="bloco larga" aria-labelledby="t-atencao">
-      <div class="bloco-cab"><h2 id="t-atencao">Pedem atenção</h2><a class="btn sec mini" href="{{ url_for('lembretes') }}">Abrir lembretes</a></div>
-      <div class="atencao-lista">
-        <div class="aviso">
-          <span class="ic azul"><svg class="i"><use href="#i-bell"/></svg></span>
-          <div><p>{% if atencao.proximos %}<b>{{ atencao.proximos }} {{ 'atendimento' if atencao.proximos == 1 else 'atendimentos' }}</b> nas próximas 48 horas para lembrar o tutor.{% else %}Nenhum atendimento nas próximas 48 horas.{% endif %}</p>
-            {% if atencao.proximos %}<a href="{{ url_for('lembretes') }}">Mandar lembretes</a>{% endif %}</div>
-        </div>
-        <div class="aviso">
-          <span class="ic rosa"><svg class="i"><use href="#i-heart"/></svg></span>
-          <div>
-            {% if atencao.retorno %}
-              {% set r = atencao.retorno[0] %}
-              <p><b>{{ r.pet }}</b> não volta desde {{ r.ultimo[8:10] }}/{{ r.ultimo[5:7] }}{% if atencao.retorno|length > 1 %}, e mais {{ atencao.retorno|length - 1 }} {{ 'pet' if atencao.retorno|length == 2 else 'pets' }} sem retorno{% endif %}.</p>
-              <a href="{{ url_for('lembretes') }}">Convidar para voltar</a>
+      <div class="ruas">
+        <div class="eixo" aria-hidden="true">{% for h, x in eixo %}<span style="left: {{ x }}%">{{ h }}h</span>{% endfor %}</div>
+        {% set loja_itens = dia|rejectattr('modalidade', 'equalto', 'casa')|list %}
+        <div class="rota-linha loja" data-tipo="loja">
+          <span class="rota-nome"><svg class="i"><use href="#i-store"/></svg>Loja<small>{{ loja_itens|length }} no balcão</small></span>
+          <div class="trilho"><ol>
+            {% for a in loja_itens %}
+              <li class="parada{{ ' feito' if a.status == 'Concluído' }}{{ ' sel' if sel and a.id == sel.id }}" data-id="{{ a.id }}" style="left: {{ a.left }}%; width: {{ a.width }}%">
+                <a href="{{ url_for('perfil_pet', id=a.pet_id) }}" data-seleciona="{{ a.id }}" title="{{ a.data_hora[11:16] }}, {{ a.pet }}: na loja"><span class="pino"></span><span class="p-txt"><b>{{ a.data_hora[11:16] }}</b> <span class="p-nome">{{ a.pet }}</span></span></a>
+              </li>
+            {% endfor %}
+          </ol></div>
+          {# celular: a mesma linha vira lista legível, em ordem de horário #}
+          <ol class="rota-lista" aria-label="Atendimentos na loja, em ordem">
+            {% for a in loja_itens %}
+              <li class="rl-parada{{ ' feito' if a.status == 'Concluído' }}"><a href="{{ url_for('perfil_pet', id=a.pet_id) }}"><span class="pino" aria-hidden="true"></span><b class="rl-hora">{{ a.data_hora[11:16] }}</b><span class="rl-txt"><b>{{ a.pet }}</b>{% if a.status == 'Concluído' %} <small>feito</small>{% endif %}</span></a></li>
             {% else %}
-              <p>Todos os pets atendidos voltaram há menos de 30 dias ou já têm horário.</p>
-            {% endif %}
+              <li class="rl-vazio">Ninguém no balcão hoje.</li>
+            {% endfor %}
+          </ol>
+        </div>
+        {% for r in rotas %}
+          <div class="rota-linha" data-tipo="casa" data-rota="{{ r.nome }}">
+            <span class="rota-nome"><svg class="i"><use href="#i-car"/></svg>{{ r.nome }}<small>{{ r.itens|length }} {{ 'visita' if r.itens|length == 1 else 'visitas' }}</small></span>
+            <div class="trilho">
+              {% for t in r.trechos %}<span class="trecho" style="left: {{ t.pos[0] }}%; width: {{ t.pos[1] }}%" title="Tempo livre entre duas visitas, com o trajeto incluído"><em>{{ t.txt }}</em></span>{% endfor %}
+              <ol>
+                {% for a in r.itens %}
+                  <li class="parada{{ ' feito' if a.status == 'Concluído' }}{{ ' sel' if sel and a.id == sel.id }}" data-id="{{ a.id }}" style="left: {{ a.left }}%; width: {{ a.width }}%">
+                    <a href="{{ url_for('perfil_pet', id=a.pet_id) }}" data-seleciona="{{ a.id }}" title="{{ a.data_hora[11:16] }}, {{ a.pet }}: {{ a.endereco or 'Endereço não informado' }}">
+                      <span class="pino">{{ loop.index }}</span><span class="p-txt"><b>{{ a.data_hora[11:16] }}</b> <span class="p-nome">{{ a.pet }}</span></span>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ol>
+            </div>
+            <ol class="rota-lista" aria-label="Paradas de {{ r.nome }}, em ordem">
+              {% for a in r.itens %}
+                <li class="rl-parada{{ ' feito' if a.status == 'Concluído' }}">
+                  {% if not loop.first %}{% set m = r.minutos[loop.index0] %}<span class="rl-livre"><svg class="i" aria-hidden="true"><use href="#i-car"/></svg>{{ 'Sem tempo livre' if m == '0 min' else m ~ ' livre' }}, com o trajeto</span>{% endif %}
+                  <a href="{{ url_for('perfil_pet', id=a.pet_id) }}"><span class="pino" aria-hidden="true">{{ loop.index }}</span><b class="rl-hora">{{ a.data_hora[11:16] }}</b>
+                    <span class="rl-txt"><b>{{ a.pet }}</b>{% if a.status == 'Concluído' %} <small>feito</small>{% endif %}<small class="rl-end">{{ a.endereco or 'Endereço não informado' }}</small></span></a>
+                </li>
+              {% endfor %}
+            </ol>
           </div>
-        </div>
-        <div class="aviso">
-          <span class="ic casa"><svg class="i"><use href="#i-chat"/></svg></span>
-          <div><p>{% if atencao.sem_app %}<b>{{ atencao.sem_app }} {{ 'tutor ainda não usa' if atencao.sem_app == 1 else 'tutores ainda não usam' }}</b> a área do tutor para agendar e ver fotos.{% else %}Todos os tutores já usam a área do tutor.{% endif %}</p>
-            {% if atencao.sem_app %}<a href="{{ url_for('lembretes') }}">Mandar convite</a>{% endif %}</div>
-        </div>
+        {% else %}
+          <p class="sem-rota">Nenhuma visita em casa hoje. As rotas de cada profissional aparecem aqui, na linha das horas.</p>
+        {% endfor %}
       </div>
+
+      {% for a in dia %}
+        <article class="cartao" data-cartao="{{ a.id }}" {% if not (sel and a.id == sel.id) %}hidden{% endif %} aria-live="polite">
+          {% if a.foto %}<img src="{{ url_for('foto', nome=a.foto) }}" alt="Foto de {{ a.pet }}">{% endif %}
+          <div class="c-corpo">
+            <span class="c-hora">{{ a.data_hora[11:16] }}{% if a.status == 'Concluído' %}, feito{% endif %}</span>
+            <h3>{{ a.pet }}, {{ (a.servico or a.motivo or 'atendimento')|lower }}</h3>
+            <p>{{ a.especie }}{% if a.raca %} {{ a.raca }}{% endif %} de {{ a.tutor }}{% if a.telefone %}, {{ a.telefone }}{% endif %}.<br>{{ onde(a) }}.</p>
+            <div class="c-acoes">
+              <a class="btn pri" href="{{ url_for('perfil_pet', id=a.pet_id) }}">Ficha de {{ a.pet }}</a>
+              {% if a.modalidade == 'casa' %}<a class="btn sec" href="{{ url_for('casa', dia=a.data_hora[:10]) }}">Ver no Em Casa</a>
+              {% else %}<a class="btn sec" href="{{ url_for('agendamentos') }}?abrir={{ a.id }}">Abrir na agenda</a>{% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
     </section>
   </div>
+
+  <p class="rodape-dia"><span><b>{{ resumo.previsto|brl }}</b> previstos hoje</span><span><b>{{ resumo.feitos }}</b> {{ 'feito' if resumo.feitos == 1 else 'feitos' }}</span>
+    {% if ultima_foto %}<a href="{{ url_for('perfil_pet', id=ultima_foto.pet_id) }}#historico">Última foto: {{ ultima_foto.pet }}</a>{% endif %}</p>
+
+  <section class="atencao" aria-labelledby="t-atencao">
+    <h2 id="t-atencao">Pedem atenção</h2>
+    <ul>
+      <li>{% if atencao.proximos %}<b>{{ atencao.proximos }} {{ 'atendimento' if atencao.proximos == 1 else 'atendimentos' }}</b> nas próximas 48 horas para lembrar o tutor. <a href="{{ url_for('lembretes') }}">Mandar lembretes</a>{% else %}Nenhum atendimento nas próximas 48 horas.{% endif %}</li>
+      <li>{% if atencao.retorno %}{% set r = atencao.retorno[0] %}<b>{{ r.pet }}</b> não volta desde {{ r.ultimo[8:10] }}/{{ r.ultimo[5:7] }}{% if atencao.retorno|length > 1 %}, e mais {{ atencao.retorno|length - 1 }} {{ 'pet' if atencao.retorno|length == 2 else 'pets' }}{% endif %}. <a href="{{ url_for('lembretes') }}">Convidar para voltar</a>{% else %}Todos os pets atendidos voltaram há menos de 30 dias ou já têm horário.{% endif %}</li>
+      <li>{% if atencao.sem_app %}<b>{{ atencao.sem_app }} {{ 'tutor ainda não usa' if atencao.sem_app == 1 else 'tutores ainda não usam' }}</b> a área do tutor. <a href="{{ url_for('lembretes') }}">Mandar convite</a>{% else %}Todos os tutores já usam a área do tutor.{% endif %}</li>
+    </ul>
+  </section>
 {% endblock %}

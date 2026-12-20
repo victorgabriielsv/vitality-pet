@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block titulo %}Agenda{% endblock %}
 {% block layout_classe %}com-painel{% endblock %}
+{% block acoes_topo %}
+  <a class="btn pri so-estreito" href="#novo" data-novo><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Novo agendamento</a>
+{% endblock %}
 {% block content %}
   <div class="topo">
     <h1>Agenda</h1>
     <button class="btn pri" type="button" data-novo><svg class="i"><use href="#i-plus"/></svg>Novo agendamento</button>
   </div>
-  <p class="resumo"><b>{{ agendamentos|length }} {{ 'atendimento' if agendamentos|length == 1 else 'atendimentos' }}</b> em ordem de data. Selecione um para ver a ficha e remarcar.</p>
+  <p class="resumo"><b>{{ agendamentos|length }} {{ 'atendimento' if agendamentos|length == 1 else 'atendimentos' }}</b> em ordem de data.</p>
 
   <section class="bloco" aria-label="Atendimentos por dia">
     {% set ns = namespace(dia='') %}
@@ -22,12 +25,12 @@
             data-motivo="{{ a.motivo or '' }}" data-status="{{ a.status }}" data-dh="{{ a.data_hora }}"
             data-onde="{{ 'Em casa, com ' ~ (a.profissional or 'profissional a definir') ~ (', ' ~ a.endereco if a.endereco else '') if a.modalidade == 'casa' else 'Na loja' }}"
             data-preco="{{ a.preco|brl if a.preco is not none else '' }}"
-            data-url="{{ url_for('atualizar_agendamento', id=a.id) }}">
+            data-url="{{ url_for('atualizar_agendamento', id=a.id) }}" data-remarca="{{ 0 if a.status == 'Concluído' else 1 }}">
           <button class="abrir" type="button"><span class="sr">Abrir {{ a.pet }}, {{ a.data_hora[11:16] }}</span></button>
           <span class="hora">{{ a.data_hora[11:16] }}</span>
-          <span class="plaq c{{ (a.pet|length % 4) + 1 }}" aria-hidden="true">{{ a.pet[:1] }}</span>
+          <span class="plaq c{{ a.pet|cor }}" aria-hidden="true">{{ a.pet[:1] }}</span>
           <span class="info"><span class="nome">{{ a.pet }} <small style="display:inline">{{ a.especie }}</small></span><small>{{ a.motivo or a.servico or 'Sem motivo informado' }}, tutor {{ a.tutor }}{% if a.modalidade == 'casa' and a.profissional %}. Vai {{ a.profissional }}{% endif %}</small></span>
-          <span class="lado">{% if a.modalidade == 'casa' %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>{% else %}<span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Loja</span>{% endif %}<span class="selo {{ {'Agendado':'agendado','Concluído':'concluido','Cancelado':'cancelado'}.get(a.status, 'neutro') }}">{{ a.status }}</span></span>
+          <span class="lado"><span class="local {{ 'casa' if a.modalidade == 'casa' else 'loja' }}"><svg class="i"><use href="#{{ 'i-home' if a.modalidade == 'casa' else 'i-store' }}"/></svg>{{ 'Em casa' if a.modalidade == 'casa' else 'Na loja' }}</span>{% if a.status != 'Agendado' %}<span class="selo {{ {'Concluído':'concluido','Cancelado':'cancelado'}.get(a.status, 'neutro') }}">{{ a.status }}</span>{% endif %}</span>
         </li>
       {% else %}
         <li class="vazio"><div><b>A agenda está vazia</b>Use o formulário ao lado para marcar o primeiro atendimento.</div></li>
@@ -42,7 +45,6 @@
     <div id="modo-novo" class="modo">
       <div class="capa">
         <h2>Novo agendamento</h2>
-        <p>Escolha o tutor, o pet e o horário.</p>
       </div>
       <div class="folha">
         <form method="post" class="form" id="novo">
@@ -103,6 +105,7 @@
             <div><dt>Situação</dt><dd id="v-status"></dd></div>
           </dl>
         </section>
+        <p class="efeito" id="v-fechado" hidden>Atendimento concluído. Para outro cuidado, faça um novo agendamento.</p>
         <form method="post" class="form" id="v-form">
           <h3>Remarcar</h3>
           <div class="campo">

@@ -18,11 +18,12 @@
         {% if retrato %}
           <img class="retrato" src="{{ url_for('foto', nome=retrato.foto) }}" alt="Foto de {{ pet.nome }}">
         {% else %}
-          <div class="retrato c{{ (pet.nome|length % 4) + 1 }}" aria-hidden="true"><span>{{ pet.nome[:1] }}</span></div>
+          <div class="retrato c{{ pet.nome|cor }}" aria-hidden="true"><span>{{ pet.nome[:1] }}</span></div>
         {% endif %}
         <div class="dados">
-          <span class="furo" aria-hidden="true"></span>
-          <small>Carteirinha Vitality Pet</small>
+          <div class="dados-topo">
+            {% if resumo.ultimo %}<span class="carimbo">Último cuidado<small>{{ resumo.ultimo[8:10] }}/{{ resumo.ultimo[5:7] }}/{{ resumo.ultimo[:4] }}</small></span>{% endif %}
+          </div>
           <h1>{{ pet.nome }}</h1>
           <p class="raca">{{ pet.especie }}{% if pet.raca %}, {{ pet.raca }}{% endif %}{% if idade %}, {{ idade }}{% endif %}</p>
           <dl>
@@ -35,11 +36,6 @@
           </dl>
           {% if pet.tutor_endereco %}<p class="end"><svg class="i"><use href="#i-pin"/></svg>{{ pet.tutor_endereco }}</p>{% endif %}
         </div>
-        {% if resumo.ultimo %}
-          <div class="carimbos" aria-label="Último atendimento">
-            <span class="carimbo k1">Último cuidado<small>{{ resumo.ultimo[8:10] }}/{{ resumo.ultimo[5:7] }}/{{ resumo.ultimo[:4] }}</small></span>
-          </div>
-        {% endif %}
       </article>
 
       <section class="historia" id="historico" aria-labelledby="t-hist">
@@ -59,7 +55,7 @@
               <div class="h-dia"><b>{{ a.data_hora[8:10] }}</b><span data-mes="{{ a.data_hora[:10] }}">{{ a.data_hora[5:7] }}/{{ a.data_hora[2:4] }}</span></div>
               <div class="h-eixo"><span class="h-ponto {{ a.modalidade }}"><svg class="i"><use href="#{{ 'i-home' if a.modalidade == 'casa' else 'i-store' }}"/></svg></span></div>
               <div class="h-corpo">
-                <h3>{{ a.servico or a.motivo or 'Atendimento' }} <span class="selo {{ selo.get(a.status, 'neutro') }}">{{ a.status }}</span></h3>
+                <h3>{{ a.servico or a.motivo or 'Atendimento' }} {% if a.status != 'Agendado' %}<span class="selo {{ selo.get(a.status, 'neutro') }}">{{ a.status }}</span>{% endif %}</h3>
                 <p class="h-quem">{{ 'Em casa' if a.modalidade == 'casa' else 'Na loja' }}, {{ a.data_hora[11:16] }}{% if a.profissional %}, com {{ a.profissional }}{% endif %}{% if a.endereco and a.modalidade == 'casa' %}, {{ a.endereco }}{% endif %}.{% if a.preco is not none %} {{ a.preco|brl }}.{% endif %}{% if a.origem == 'tutor' %} Marcado pelo tutor no app.{% endif %}</p>
                 {% for c in a.acomps %}
                   <div class="nota{{ ' sem-foto' if not c.foto }}">

@@ -5,7 +5,7 @@
   <div class="t-capa">
     <a class="t-voltar" href="{{ url_for('tutor.inicio') }}"><svg class="i"><use href="#i-left"/></svg>Meus pets</a>
     <div class="capa-linha">
-      <span class="plaq g c{{ (pet.nome|length % 4) + 1 }}" aria-hidden="true">{{ pet.nome[:1] }}</span>
+      <span class="plaq g c{{ pet.nome|cor }}" aria-hidden="true">{{ pet.nome[:1] }}</span>
       <div><h1>{{ pet.nome }}</h1><p>{{ pet.especie }}{% if pet.raca %}, {{ pet.raca }}{% endif %}{% if idade %}, {{ idade }}{% endif %}</p></div>
     </div>
     <div class="t-mini-numeros">
@@ -24,7 +24,7 @@
         <li class="marco {{ a.modalidade }} {{ selo.get(a.status, '') }}">
           <div class="marco-cab">
             <span class="marco-data" data-dia="{{ a.data_hora[:10] }}">{{ a.data_hora[8:10] }}/{{ a.data_hora[5:7] }}/{{ a.data_hora[:4] }}</span>
-            {% if a.status == 'Agendado' %}<span class="selo agendado">Marcado</span>{% endif %}
+            {% if a.status == 'Agendado' %}<span class="selo agendado">Agendado</span>{% endif %}
           </div>
           <b>{{ a.servico or a.motivo or 'Atendimento' }}</b>
           <small class="muted">{{ 'Em casa' if a.modalidade == 'casa' else 'Na loja' }}{% if a.profissional %}, com {{ a.profissional }}{% endif %}</small>

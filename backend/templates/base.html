@@ -2,7 +2,7 @@
 <html lang="pt-br">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>{% block titulo %}Vitality Pet{% endblock %} | Vitality Pet</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/font.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -15,7 +15,7 @@
       <div class="app {% block layout_classe %}{% endblock %}">
         <aside class="rail">
           <a class="marca" href="{{ url_for('dashboard') }}">
-            <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#2B44C9"/><circle cx="15" cy="5.5" r="2" fill="#E9ECF4"/><circle cx="8.8" cy="13" r="1.9" fill="#fff"/><circle cx="12.3" cy="9.6" r="1.8" fill="#fff"/><circle cx="17.7" cy="9.6" r="1.8" fill="#fff"/><circle cx="21.2" cy="13" r="1.9" fill="#fff"/><path d="M10.5 19c0-2.6 2-4.6 4.5-4.6s4.5 2 4.5 4.6c0 1.7-1.6 2.6-4.5 2.6s-4.5-.9-4.5-2.6z" fill="#fff"/></svg>
+            <svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#1A1F2B"/><circle cx="15" cy="5.5" r="2" fill="#fff"/><circle cx="8.8" cy="13" r="1.9" fill="#fff"/><circle cx="12.3" cy="9.6" r="1.8" fill="#fff"/><circle cx="17.7" cy="9.6" r="1.8" fill="#fff"/><circle cx="21.2" cy="13" r="1.9" fill="#fff"/><path d="M10.5 19c0-2.6 2-4.6 4.5-4.6s4.5 2 4.5 4.6c0 1.7-1.6 2.6-4.5 2.6s-4.5-.9-4.5-2.6z" fill="#fff"/></svg>
             <span>Vitality Pet</span>
           </a>
           <nav aria-label="Menu principal">
@@ -37,6 +37,9 @@
 
         <main class="conteudo">
           <div class="barra">
+            <a class="marca-m" href="{{ url_for('dashboard') }}" aria-label="Vitality Pet: ir para Hoje">
+              <svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#1A1F2B"/><circle cx="15" cy="5.5" r="2" fill="#fff"/><circle cx="8.8" cy="13" r="1.9" fill="#fff"/><circle cx="12.3" cy="9.6" r="1.8" fill="#fff"/><circle cx="17.7" cy="9.6" r="1.8" fill="#fff"/><circle cx="21.2" cy="13" r="1.9" fill="#fff"/><path d="M10.5 19c0-2.6 2-4.6 4.5-4.6s4.5 2 4.5 4.6c0 1.7-1.6 2.6-4.5 2.6s-4.5-.9-4.5-2.6z" fill="#fff"/></svg>
+            </a>
             {% if ep != 'tutores' %}
               <form class="procura" action="{{ url_for('tutores') }}" role="search">
                 <svg class="i"><use href="#i-search"/></svg>
@@ -57,6 +60,25 @@
         </main>
 
         {% block painel %}{% endblock %}
+
+        {# celular: barra fixa embaixo com as 4 telas do dia a dia; o resto fica em "Mais" #}
+        <nav class="nav-baixo" aria-label="Menu principal">
+          <a href="{{ url_for('dashboard') }}" {% if ep == 'dashboard' %}aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-hoje"/></svg><span>Hoje</span></a>
+          <a href="{{ url_for('agendamentos') }}" {% if ep == 'agendamentos' %}aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg><span>Agenda</span></a>
+          <a href="{{ url_for('casa') }}" {% if ep == 'casa' %}aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Em Casa</span></a>
+          <a href="{{ url_for('pets') }}" {% if ep in ('pets', 'perfil_pet') %}aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-paw"/></svg><span>Pets</span></a>
+          {% set no_mais = ep in ('tutores', 'servicos', 'lembretes') %}
+          <details class="mais">
+            <summary {% if no_mais %}class="atual"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Mais</span>{% if no_mais %}<span class="sr">, página atual está aqui</span>{% endif %}</summary>
+            <div class="mais-menu">
+              <p class="mais-quem"><b>{{ session.get('user_name') }}</b>Conectado</p>
+              <a href="{{ url_for('tutores') }}" {% if ep == 'tutores' %}aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Tutores</a>
+              <a href="{{ url_for('servicos') }}" {% if ep == 'servicos' %}aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg>Serviços</a>
+              <a href="{{ url_for('lembretes') }}" {% if ep == 'lembretes' %}aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Lembretes</a>
+              <a href="{{ url_for('logout') }}" class="mais-sair"><svg class="i" aria-hidden="true"><use href="#i-out"/></svg>Sair do sistema</a>
+            </div>
+          </details>
+        </nav>
       </div>
     {% else %}
       <main class="auth-wrap">

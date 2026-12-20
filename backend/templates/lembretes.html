@@ -10,6 +10,9 @@
   {% endif %}
 {% endmacro %}
 
+{% block acoes_topo %}
+  <a class="btn pri so-estreito" href="#convidar"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Convidar para o app</a>
+{% endblock %}
 {% block content %}
   <div class="topo"><h1>Lembretes</h1></div>
   <p class="resumo">Mensagens prontas para mandar pelo WhatsApp. O botão abre a conversa com o texto escrito; você confere e envia. Nada sai sozinho.</p>
@@ -19,7 +22,7 @@
     <ul class="lista lembretes">
       {% for a in proximos %}
         <li>
-          <span class="plaq c{{ (a.pet|length % 4) + 1 }}" aria-hidden="true">{{ a.pet[:1] }}</span>
+          <span class="plaq c{{ a.pet|cor }}" aria-hidden="true">{{ a.pet[:1] }}</span>
           <span class="info">
             <span class="nome">{{ a.pet }}, {{ a.quando }} às {{ a.data_hora[11:16] }} {% if a.modalidade == 'casa' %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>{% endif %}</span>
             <small>Para {{ a.tutor }}{% if a.telefone %}, {{ a.telefone }}{% endif %}</small>
@@ -38,7 +41,7 @@
     <ul class="lista lembretes">
       {% for r in retorno %}
         <li>
-          <span class="plaq c{{ (r.pet|length % 4) + 1 }}" aria-hidden="true">{{ r.pet[:1] }}</span>
+          <span class="plaq c{{ r.pet|cor }}" aria-hidden="true">{{ r.pet[:1] }}</span>
           <span class="info">
             <span class="nome"><a href="{{ url_for('perfil_pet', id=r.pet_id) }}">{{ r.pet }}</a>, {{ r.dias }} dias sem vir</span>
             <small>Último: {{ r.servico or 'atendimento' }}. Tutor {{ r.tutor }}</small>
@@ -54,7 +57,7 @@
 {% endblock %}
 
 {% block painel %}
-  <aside class="cart" aria-labelledby="t-app">
+  <aside class="cart" id="convidar" aria-labelledby="t-app">
     <div class="capa">
       <div class="capa-linha">
         <span class="ic-capa" aria-hidden="true"><svg class="i"><use href="#i-bell"/></svg></span>
