@@ -50,7 +50,7 @@
                 data-usos="{{ s.usos }}" data-editar="{{ url_for('editar_servico', id=s.id) }}" data-ativo-url="{{ url_for('alternar_servico', id=s.id) }}">
               <button class="abrir" type="button"><span class="sr">Editar {{ s.nome }}</span></button>
               <div class="svc-topo">
-                <span class="svc-preco">{{ s.preco|brl }}</span>
+                <span class="svc-preco preco">{{ s.preco|brl }}</span>
                 <span class="svc-dur">{{ s.duracao_min }} min</span>
               </div>
               <b class="svc-nome">{{ s.nome }}</b>
@@ -72,7 +72,7 @@
       <ul class="lista">
         {% for s in inativos %}
           <li>
-            <span class="info"><span class="nome">{{ s.nome }}</span><small>{{ s.preco|brl }}, {{ s.duracao_min }} min, {{ MODALIDADES_SERVICO[s.modalidade]|lower }}</small></span>
+            <span class="info"><span class="nome">{{ s.nome }}</span><small><span class="preco">{{ s.preco|brl }}</span>, {{ s.duracao_min }} min, {{ MODALIDADES_SERVICO[s.modalidade]|lower }}</small></span>
             <span class="lado">
               <form method="post" action="{{ url_for('alternar_servico', id=s.id) }}"><button class="btn sec mini">Reativar</button></form>
             </span>

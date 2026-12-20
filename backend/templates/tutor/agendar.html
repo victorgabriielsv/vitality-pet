@@ -28,7 +28,7 @@
         {% for s in servicos %}
           <label class="t-servico">
             <input type="radio" name="servico_id" value="{{ s.id }}" data-modalidade="{{ s.modalidade }}" data-nome="{{ s.nome }}" data-preco="{{ s.preco|brl }}" data-duracao="{{ s.duracao_min }}" required>
-            <span class="t-servico-topo"><b>{{ s.nome }}</b><span class="svc-preco">{{ s.preco|brl }}</span></span>
+            <span class="t-servico-topo"><b>{{ s.nome }}</b><span class="svc-preco preco">{{ s.preco|brl }}</span></span>
             {% if s.descricao %}<small>{{ s.descricao }}</small>{% endif %}
             <span class="svc-pe"><span class="svc-dur">{{ s.duracao_min }} min</span></span>
           </label>

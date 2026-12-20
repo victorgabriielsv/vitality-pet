@@ -48,7 +48,7 @@
           <div class="t-ag-data"><b>{{ a.data_hora[8:10] }}</b><small data-mes="{{ a.data_hora[:10] }}">{{ a.data_hora[5:7] }}</small></div>
           <div class="t-ag-info">
             <b>{{ a.servico or a.motivo }} · {{ a.pet }}</b>
-            <small><span data-dia="{{ a.data_hora[:10] }}">{{ a.data_hora[8:10] }}/{{ a.data_hora[5:7] }}</span>, {{ a.data_hora[11:16] }}{% if a.preco is not none %}, {{ a.preco|brl }}{% endif %}</small>
+            <small><span data-dia="{{ a.data_hora[:10] }}">{{ a.data_hora[8:10] }}/{{ a.data_hora[5:7] }}</span>, {{ a.data_hora[11:16] }}{% if a.preco is not none %}, <span class="preco">{{ a.preco|brl }}</span>{% endif %}</small>
             {% if a.modalidade == 'casa' %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa{% if a.profissional %}, com {{ a.profissional.split(' ')[0] }}{% endif %}</span>{% else %}<span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Na loja</span>{% endif %}
           </div>
           <form method="post" action="{{ url_for('tutor.cancelar', id=a.id) }}" onsubmit="return confirm('Cancelar {{ (a.servico or a.motivo or 'o atendimento')|e }} de {{ a.pet|e }}?');">

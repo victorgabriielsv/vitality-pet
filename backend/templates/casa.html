@@ -21,7 +21,7 @@
   <p class="resumo">
     <b data-dia="{{ dia }}">{{ dia[8:10] }}/{{ dia[5:7] }}/{{ dia[:4] }}</b>:
     {% if ativas %}
-      {{ ativas|length }} {{ 'visita' if ativas|length == 1 else 'visitas' }} na rua, {{ ativas|selectattr('preco')|sum(attribute='preco')|brl }} previstos.
+      {{ ativas|length }} {{ 'visita' if ativas|length == 1 else 'visitas' }} na rua, <span class="preco" data-conta="{{ ativas|selectattr('preco')|sum(attribute='preco') }}">{{ ativas|selectattr('preco')|sum(attribute='preco')|brl }}</span> previstos.
     {% else %}
       nenhuma visita marcada. Use o formulário <a href="#novo">Pedir visita</a> para marcar a primeira.
     {% endif %}
@@ -56,7 +56,7 @@
               <div class="v-corpo">
                 <div class="v-pet">
                   {% if v.foto %}<img class="plaq foto" src="{{ url_for('foto', nome=v.foto) }}" alt="" loading="lazy">{% else %}<span class="plaq c{{ v.pet|cor }}" aria-hidden="true">{{ v.pet[:1] }}</span>{% endif %}
-                  <span><b><a href="{{ url_for('perfil_pet', id=v.pet_id) }}">{{ v.pet }}</a></b><small>{{ v.servico or v.motivo or 'Atendimento' }}{% if v.preco is not none %}, {{ v.preco|brl }}{% endif %}{% if v.origem == 'tutor' %}. Pedido pelo app{% endif %}</small></span>
+                  <span><b><a href="{{ url_for('perfil_pet', id=v.pet_id) }}">{{ v.pet }}</a></b><small>{{ v.servico or v.motivo or 'Atendimento' }}{% if v.preco is not none %}, <span class="preco">{{ v.preco|brl }}</span>{% endif %}{% if v.origem == 'tutor' %}. Pedido pelo app{% endif %}</small></span>
                 </div>
                 <p class="v-end"><svg class="i"><use href="#i-pin"/></svg>{{ v.endereco or 'Endereço não informado' }}</p>
                 <p class="v-tutor"><svg class="i"><use href="#i-user"/></svg>{{ v.tutor }}{% if v.telefone %}, {{ v.telefone }}{% endif %}</p>

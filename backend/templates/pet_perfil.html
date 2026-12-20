@@ -58,7 +58,7 @@
               <div class="h-eixo"><span class="h-ponto {{ a.modalidade }}"><svg class="i"><use href="#{{ 'i-home' if a.modalidade == 'casa' else 'i-store' }}"/></svg></span></div>
               <div class="h-corpo">
                 <h3>{{ a.servico or a.motivo or 'Atendimento' }} {% if a.status != 'Agendado' %}<span class="selo {{ selo.get(a.status, 'neutro') }}">{{ a.status }}</span>{% endif %}</h3>
-                <p class="h-quem">{{ 'Em casa' if a.modalidade == 'casa' else 'Na loja' }}, {{ a.data_hora[11:16] }}{% if a.profissional %}, com {{ a.profissional }}{% endif %}{% if a.endereco and a.modalidade == 'casa' %}, {{ a.endereco }}{% endif %}.{% if a.preco is not none %} {{ a.preco|brl }}.{% endif %}{% if a.origem == 'tutor' %} Marcado pelo tutor no app.{% endif %}</p>
+                <p class="h-quem">{{ 'Em casa' if a.modalidade == 'casa' else 'Na loja' }}, {{ a.data_hora[11:16] }}{% if a.profissional %}, com {{ a.profissional }}{% endif %}{% if a.endereco and a.modalidade == 'casa' %}, {{ a.endereco }}{% endif %}.{% if a.preco is not none %} <span class="preco">{{ a.preco|brl }}</span>.{% endif %}{% if a.origem == 'tutor' %} Marcado pelo tutor no app.{% endif %}</p>
                 {% for c in a.acomps %}
                   <div class="nota{{ ' sem-foto' if not c.foto }}">
                     {% if c.foto %}<a href="{{ url_for('foto', nome=c.foto) }}" target="_blank" rel="noopener"><img src="{{ url_for('foto', nome=c.foto) }}" alt="Foto de {{ pet.nome }} depois do atendimento" loading="lazy"></a>{% endif %}

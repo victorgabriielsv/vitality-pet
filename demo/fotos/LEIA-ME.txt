@@ -1,0 +1,7 @@
+Fotos dos pets da demonstração.
+
+Para trocar a foto de um pet, substitua o arquivo com o mesmo nome (ex.: luna.jpg)
+por outra foto JPG ou PNG e rode de novo o preparar-demonstracao.bat.
+
+Fotos de exemplo do Unsplash (licença Unsplash: uso livre, inclusive comercial):
+https://unsplash.com/license

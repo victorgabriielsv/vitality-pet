@@ -329,7 +329,7 @@ if (painelDia) {
     rot.className = "agora-rot"; rot.textContent = "agora"; rot.style.left = x + "%";
     eixo.insertBefore(rot, eixo.lastElementChild); // 8h e 19h continuam primeiro e último
     // a pílula "agora" esconde o rótulo de hora que ficaria por baixo dela
-    eixo.querySelectorAll("span:not(.agora-rot)").forEach((s) => { s.style.visibility = Math.abs(parseFloat(s.style.left) - x) < 4.5 ? "hidden" : ""; });
+    eixo.querySelectorAll("span:not(.agora-rot)").forEach((s) => { s.style.visibility = Math.abs(parseFloat(s.style.left) - x) < 6.5 ? "hidden" : ""; });
     todos(".trilho").forEach((tr) => { const l = document.createElement("span"); l.className = "agora-linha"; l.style.left = x + "%"; tr.prepend(l); });
   }
   arrumaRotulos();
@@ -346,3 +346,22 @@ if (mais) {
     if (e.key === "Escape" && mais.open) { mais.open = false; mais.querySelector("summary").focus(); }
   });
 }
+
+/* ---- valores em reais sobem de 0 até o total ao abrir a tela ---- */
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const real = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  document.querySelectorAll(".preco[data-conta]").forEach((el) => {
+    const alvo = parseFloat(el.dataset.conta);
+    if (!(alvo > 0)) return;
+    const final = el.textContent, dur = 900, t0 = performance.now();
+    el.classList.add("contando");
+    const passo = (t) => {
+      const p = Math.min(1, (t - t0) / dur), suave = 1 - Math.pow(1 - p, 3);
+      el.textContent = real.format(alvo * suave).replace(/\u00a0/g, " ");
+      if (p < 1) requestAnimationFrame(passo);
+      else { el.textContent = final; el.classList.remove("contando"); }
+    };
+    requestAnimationFrame(passo);
+  });
+})();

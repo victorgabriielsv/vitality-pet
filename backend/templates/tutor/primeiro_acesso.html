@@ -1,6 +1,7 @@
 {% extends "tutor/base.html" %}
 {% block titulo %}Primeiro acesso{% endblock %}
 {% block capa %}
+  <img class="t-fundo" src="{{ url_for('static', filename='img/tutor-entrar.jpg') }}" alt="">
   <div class="t-capa">
     <h1>Primeiro acesso</h1>
     <p>Use o e-mail e o CPF que você deu na loja. Depois é só escolher uma senha.</p>

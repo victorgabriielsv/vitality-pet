@@ -45,7 +45,7 @@
         <div class="gomos" role="progressbar" aria-label="Atendimentos feitos hoje" aria-valuemin="0" aria-valuemax="{{ resumo.total }}" aria-valuenow="{{ resumo.feitos }}" aria-valuetext="{{ resumo.feitos }} de {{ resumo.total }} feitos">
           {% for a in dia %}<span class="gomo{{ ' cheio' if a.status == 'Concluído' }} {{ 'casa' if a.modalidade == 'casa' else 'loja' }}" style="--i: {{ loop.index0 }}"></span>{% endfor %}
         </div>
-        <p class="pg-txt"><b>{{ resumo.feitos }} de {{ resumo.total }}</b> {{ 'feito' if resumo.feitos == 1 else 'feitos' }}<span class="pg-sep"></span><b>{{ resumo.previsto|brl }}</b> previstos hoje
+        <p class="pg-txt"><b>{{ resumo.feitos }} de {{ resumo.total }}</b> {{ 'feito' if resumo.feitos == 1 else 'feitos' }}<span class="pg-sep"></span><b class="preco" data-conta="{{ resumo.previsto }}">{{ resumo.previsto|brl }}</b> previstos hoje
           {% if ultima_foto %}<a class="pg-foto" href="{{ url_for('perfil_pet', id=ultima_foto.pet_id) }}#historico"><img src="{{ url_for('foto', nome=ultima_foto.foto) }}" alt="">Última foto: {{ ultima_foto.pet }}</a>{% endif %}</p>
       </div>
     {% endif %}

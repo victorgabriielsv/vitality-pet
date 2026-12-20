@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tutor.css') }}">
   </head>
-  <body class="tutor-app{% if request.endpoint == 'tutor.agendar' %} sem-abas{% endif %}">
+  <body class="tutor-app{% if request.endpoint == 'tutor.agendar' %} sem-abas{% endif %}{% if request.endpoint in ('tutor.entrar', 'tutor.primeiro_acesso') %} t-acesso{% endif %}">
     {% include '_icones.html' %}
     {% set ep = request.endpoint %}
     <header class="t-topo">

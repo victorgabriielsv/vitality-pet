@@ -837,3 +837,48 @@ fieldset.escolha legend { font-size: var(--t-2); font-weight: var(--w-3); color:
   .d-linha:hover .ret, .parada a:hover .pino, .parada.sel .pino, .marca:hover svg, .btn:hover svg.i, .rail nav a:hover svg.i,
   .t-pets a.com-foto:hover .t-pet-foto, .galeria a:hover img, .nota a:hover img, .t-ultimo:hover img { transform: none; }
 }
+
+/* ---- Preços com destaque e movimentos de resposta ----
+   O preço vira uma pílula da marca quando o mouse passa por ele ou pela linha dele,
+   com um brilho que corre uma vez. Os outros movimentos só respondem ao mouse. */
+:root { --mola: cubic-bezier(.34, 1.56, .64, 1); }
+.preco { position: relative; display: inline-block; padding: 0 .4em; margin: 0 -.4em; border-radius: var(--r-pilula, 999px);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; vertical-align: baseline;
+  transition: background .22s var(--ease), color .22s var(--ease), transform .35s var(--mola), box-shadow .22s var(--ease); }
+.preco::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .75) 50%, transparent 70%);
+  transform: translateX(-120%); pointer-events: none; }
+.preco:hover, .svc:hover .preco, .visita:hover .preco, .h-marco:hover .preco, .t-ag:hover .preco,
+.t-servico:hover .preco, .lista li:hover .preco, .pg-txt:hover .preco, .resumo:hover .preco, .ficha div:hover .preco {
+  background: var(--marca-clara); color: var(--marca-ink); transform: translateY(-1px) scale(1.07);
+  box-shadow: 0 0 0 1px var(--marca-linha), 0 4px 10px -4px var(--marca-brilho); }
+.preco:hover::after, .svc:hover .preco::after, .visita:hover .preco::after, .h-marco:hover .preco::after, .t-ag:hover .preco::after,
+.t-servico:hover .preco::after, .lista li:hover .preco::after, .pg-txt:hover .preco::after, .resumo:hover .preco::after, .ficha div:hover .preco::after {
+  animation: brilho .7s var(--ease) .05s 1; }
+.t-servico input:checked ~ .t-servico-topo .preco { background: var(--marca); color: #fff; }
+@keyframes brilho { to { transform: translateX(120%); } }
+/* número que sobe ao abrir a tela (o JS conta de 0 até o valor) */
+.preco.contando { color: var(--marca-ink); }
+
+/* serviços: o cartão sobe um pouco sob o mouse */
+.svc { transition: transform .3s var(--mola), box-shadow .25s var(--ease), border-color .2s var(--ease); }
+.svc:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -14px rgba(20, 36, 32, .35); }
+/* retratos dos pets aproximam de leve quando a linha está sob o mouse */
+.dia-lista a .ret, .visita .plaq, .t-ag-data { transition: transform .35s var(--mola); }
+.dia-lista a:hover .ret, .visita:hover .plaq { transform: scale(1.08) rotate(-2deg); }
+.t-ag:hover .t-ag-data { transform: scale(1.06); }
+/* linhas da agenda e das visitas deslizam um pouco para indicar que abrem */
+.ag-item, .visita, .h-marco { transition: background .16s var(--ease), transform .25s var(--ease); }
+.ag-item:hover, .h-marco:hover { transform: translateX(3px); }
+/* botões afundam ao clicar */
+.btn:active, .filtros button:active, .t-chip:active, .t-dia:active, .t-hora:active { transform: scale(.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .preco, .svc, .ag-item, .visita, .h-marco, .dia-lista a .ret, .visita .plaq, .t-ag-data { transition: background .2s, color .2s; }
+  .preco:hover, .svc:hover .preco, .visita:hover .preco, .h-marco:hover .preco, .t-ag:hover .preco, .t-servico:hover .preco,
+  .lista li:hover .preco, .pg-txt:hover .preco, .resumo:hover .preco, .ficha div:hover .preco,
+  .svc:hover, .ag-item:hover, .h-marco:hover, .dia-lista a:hover .ret, .visita:hover .plaq, .t-ag:hover .t-ag-data,
+  .btn:active, .filtros button:active { transform: none; }
+  .preco::after { display: none; }
+}
+.svc-preco.preco { margin: 0 0 0 -.35em; padding: 0 .35em; }
+.pg-txt .preco { margin: 0 .15em; }
