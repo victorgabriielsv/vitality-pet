@@ -1,0 +1,5 @@
+Rota inteligente (pausada)
+
+Estes testes sao da rota inteligente, que foi pausada antes de ficar pronta.
+Ficam aqui para nao quebrar os testes do sistema. Quando a rota voltar,
+mova test_rota.py de volta para a pasta tests.

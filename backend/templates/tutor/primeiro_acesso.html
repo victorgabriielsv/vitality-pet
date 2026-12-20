@@ -1,0 +1,20 @@
+{% extends "tutor/base.html" %}
+{% block titulo %}Primeiro acesso{% endblock %}
+{% block capa %}
+  <div class="t-capa">
+    <h1>Primeiro acesso</h1>
+    <p>Use o e-mail e o CPF que você deu na loja. Depois é só escolher uma senha.</p>
+  </div>
+{% endblock %}
+{% block content %}
+  <section class="t-cartao">
+    <form method="post" class="form">
+      <div class="campo"><label for="email">E-mail do cadastro</label><input id="email" type="email" name="email" autocomplete="email" inputmode="email" value="{{ request.form.get('email', '') }}" required></div>
+      <div class="campo"><label for="cpf">CPF</label><input id="cpf" name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required></div>
+      <div class="campo"><label for="senha">Crie uma senha</label><input id="senha" type="password" name="senha" minlength="{{ senha_min }}" autocomplete="new-password" required><small class="dica">Pelo menos {{ senha_min }} caracteres.</small></div>
+      <div class="campo"><label for="senha2">Repita a senha</label><input id="senha2" type="password" name="senha2" minlength="{{ senha_min }}" autocomplete="new-password" required></div>
+      <button class="btn pri cheio">Criar meu acesso</button>
+    </form>
+  </section>
+  <p class="t-rodape">Já tem senha? <a href="{{ url_for('tutor.entrar') }}">Entrar</a></p>
+{% endblock %}

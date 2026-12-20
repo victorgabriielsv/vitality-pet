@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titulo %}Tutores{% endblock %}
+{% block layout_classe %}com-painel{% endblock %}
+{% block content %}
+  <div class="topo"><h1>Tutores</h1></div>
+  <p class="resumo">Os responsáveis pelos pets. O CPF fica protegido e aparece só em parte.</p>
+
+  {% if pets_achados %}
+    <section class="bloco" aria-labelledby="t-pets-achados">
+      <div class="bloco-cab"><h2 id="t-pets-achados">{{ pets_achados|length }} {{ 'pet' if pets_achados|length == 1 else 'pets' }} para “{{ termo }}”</h2></div>
+      <ul class="lista">
+        {% for p in pets_achados %}
+          <li>
+            <span class="plaq c{{ (p.nome|length % 4) + 1 }}" aria-hidden="true">{{ p.nome[:1] }}</span>
+            <span class="info"><a class="nome" href="{{ url_for('perfil_pet', id=p.id) }}">{{ p.nome }}</a><small>{{ p.especie }}{% if p.raca %}, {{ p.raca }}{% endif %}. Tutor: {{ p.tutor }}</small></span>
+            <span class="lado"><a class="btn sec mini" href="{{ url_for('perfil_pet', id=p.id) }}">Abrir ficha</a></span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section class="bloco" aria-labelledby="t-lista">
+    <div class="bloco-cab">
+      <h2 id="t-lista">{{ tutores|length }} {{ 'tutor' if tutores|length == 1 else 'tutores' }}{% if termo %} para “{{ termo }}”{% endif %}</h2>
+      <form method="get" class="busca" role="search">
+        <div class="campo-input">
+          <svg class="i"><use href="#i-search"/></svg>
+          <label class="sr" for="q">Buscar tutor, pet ou telefone</label>
+          <input id="q" name="q" value="{{ termo }}" placeholder="Tutor, pet ou telefone">
+        </div>
+        <button class="btn sec">Buscar</button>
+      </form>
+    </div>
+    <ul class="lista">
+      {% for t in tutores %}
+        <li class="tem-edicao">
+          <span class="av" aria-hidden="true">{{ t.nome[:1]|upper }}</span>
+          <span class="info"><span class="nome">{{ t.nome }}</span><small>{{ t.telefone or 'Sem telefone' }}{% if t.email %}, {{ t.email }}{% endif %}. CPF {{ t.cpf_exibicao }}{% if t.endereco %}. {{ t.endereco }}{% endif %}</small></span>
+          <span class="lado">
+            {% if t.usa_app %}<form method="post" action="{{ url_for('liberar_acesso', id=t.id) }}" onsubmit="return confirm('Liberar um novo primeiro acesso para {{ t.nome|e }}? A senha atual deixa de valer.');"><button class="selo concluido" title="Usa a área do tutor. Clique se ele esqueceu a senha.">Usa o app</button></form>{% else %}<span class="selo neutro" title="Ainda não fez o primeiro acesso">Sem app</span>{% endif %}
+            <details class="editar">
+              <summary class="btn sec mini">Editar</summary>
+            </details>
+            <form method="post" action="{{ url_for('excluir_tutor', id=t.id) }}" onsubmit="return confirm('Excluir o tutor {{ t.nome|e }}? Isso não pode ser desfeito.');">
+              <button class="btn perigo mini">Excluir</button>
+            </form>
+          </span>
+          <form method="post" action="{{ url_for('editar_tutor', id=t.id) }}" class="editar-form" hidden>
+            <div class="campo"><label for="n{{ t.id }}">Nome</label><input id="n{{ t.id }}" name="nome" value="{{ t.nome }}" required></div>
+            <div class="campo"><label for="f{{ t.id }}">Telefone</label><input id="f{{ t.id }}" name="telefone" value="{{ t.telefone or '' }}"></div>
+            <div class="campo"><label for="e{{ t.id }}">E-mail</label><input id="e{{ t.id }}" type="email" name="email" value="{{ t.email or '' }}"></div>
+            <div class="campo"><label for="d{{ t.id }}">Endereço</label><input id="d{{ t.id }}" name="endereco" value="{{ t.endereco or '' }}" placeholder="Rua, número, bairro"></div>
+            <div class="campo"><span class="rot" aria-hidden="true">&nbsp;</span><button class="btn pri">Salvar</button></div>
+          </form>
+        </li>
+      {% else %}
+        <li class="vazio"><div>
+          {% if termo %}<b>Nenhum tutor com “{{ termo }}”</b>Confira a grafia ou <a href="{{ url_for('tutores') }}">veja todos</a>.
+          {% else %}<b>Nenhum tutor cadastrado</b>Use o formulário ao lado para cadastrar o primeiro.{% endif %}
+        </div></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}
+
+{% block painel %}
+  <aside class="cart" aria-labelledby="t-novo">
+    <div class="capa">
+      <h2 id="t-novo">Novo tutor</h2>
+      <p>Depois do cadastro, vincule os pets dele na página Pets.</p>
+    </div>
+    <div class="folha">
+      <form method="post" class="form" id="novo">
+        <div class="campo"><label for="nome">Nome completo</label><input id="nome" name="nome" autocomplete="name" required></div>
+        <div class="campo"><label for="cpf">CPF</label><input id="cpf" name="cpf" maxlength="14" inputmode="numeric" placeholder="000.000.000-00" required></div>
+        <div class="campo"><label for="telefone">Telefone</label><input id="telefone" name="telefone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>
+        <div class="campo"><label for="email-t">E-mail</label><input id="email-t" type="email" name="email" autocomplete="email"><small class="dica">Com e-mail e CPF o tutor entra na área dele pelo celular.</small></div>
+        <div class="campo"><label for="end-t">Endereço</label><input id="end-t" name="endereco" autocomplete="street-address" placeholder="Rua, número, bairro"></div>
+        <button class="btn pri cheio">Cadastrar tutor</button>
+      </form>
+    </div>
+  </aside>
+{% endblock %}

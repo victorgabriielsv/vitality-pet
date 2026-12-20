@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block titulo %}Agenda{% endblock %}
+{% block layout_classe %}com-painel{% endblock %}
+{% block content %}
+  <div class="topo">
+    <h1>Agenda</h1>
+    <button class="btn pri" type="button" data-novo><svg class="i"><use href="#i-plus"/></svg>Novo agendamento</button>
+  </div>
+  <p class="resumo"><b>{{ agendamentos|length }} {{ 'atendimento' if agendamentos|length == 1 else 'atendimentos' }}</b> em ordem de data. Selecione um para ver a ficha e remarcar.</p>
+
+  <section class="bloco" aria-label="Atendimentos por dia">
+    {% set ns = namespace(dia='') %}
+    <ul class="lista" id="agenda">
+      {% for a in agendamentos %}
+        {% set dia = a.data_hora[:10] %}
+        {% if dia != ns.dia %}
+          {% set ns.dia = dia %}
+          <li class="dia-cab"><h3 data-dia="{{ dia }}">{{ dia[8:10] }}/{{ dia[5:7] }}/{{ dia[:4] }}</h3></li>
+        {% endif %}
+        <li class="ag-item"
+            data-id="{{ a.id }}" data-pet="{{ a.pet }}" data-especie="{{ a.especie }}" data-tutor="{{ a.tutor }}"
+            data-motivo="{{ a.motivo or '' }}" data-status="{{ a.status }}" data-dh="{{ a.data_hora }}"
+            data-onde="{{ 'Em casa, com ' ~ (a.profissional or 'profissional a definir') ~ (', ' ~ a.endereco if a.endereco else '') if a.modalidade == 'casa' else 'Na loja' }}"
+            data-preco="{{ a.preco|brl if a.preco is not none else '' }}"
+            data-url="{{ url_for('atualizar_agendamento', id=a.id) }}">
+          <button class="abrir" type="button"><span class="sr">Abrir {{ a.pet }}, {{ a.data_hora[11:16] }}</span></button>
+          <span class="hora">{{ a.data_hora[11:16] }}</span>
+          <span class="plaq c{{ (a.pet|length % 4) + 1 }}" aria-hidden="true">{{ a.pet[:1] }}</span>
+          <span class="info"><span class="nome">{{ a.pet }} <small style="display:inline">{{ a.especie }}</small></span><small>{{ a.motivo or a.servico or 'Sem motivo informado' }}, tutor {{ a.tutor }}{% if a.modalidade == 'casa' and a.profissional %}. Vai {{ a.profissional }}{% endif %}</small></span>
+          <span class="lado">{% if a.modalidade == 'casa' %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>{% else %}<span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Loja</span>{% endif %}<span class="selo {{ {'Agendado':'agendado','Concluído':'concluido','Cancelado':'cancelado'}.get(a.status, 'neutro') }}">{{ a.status }}</span></span>
+        </li>
+      {% else %}
+        <li class="vazio"><div><b>A agenda está vazia</b>Use o formulário ao lado para marcar o primeiro atendimento.</div></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}
+
+{% block painel %}
+  <aside class="cart" id="painel" aria-live="polite">
+    <!-- modo: novo agendamento -->
+    <div id="modo-novo" class="modo">
+      <div class="capa">
+        <h2>Novo agendamento</h2>
+        <p>Escolha o tutor, o pet e o horário.</p>
+      </div>
+      <div class="folha">
+        <form method="post" class="form" id="novo">
+          <div class="campo">
+            <label for="tutor-select">Tutor</label>
+            <select name="tutor_id" id="tutor-select" required>
+              <option value="">Selecione o tutor</option>
+              {% for t in tutores %}<option value="{{ t.id }}">{{ t.nome }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="campo">
+            <label for="pet-select">Pet</label>
+            <select name="pet_id" id="pet-select" required>
+              <option value="">Selecione o tutor primeiro</option>
+              {% for p in pets %}<option value="{{ p.id }}" data-tutor="{{ p.tutor_id }}">{{ p.nome }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="campo">
+            <label for="novo-dh">Dia e horário</label>
+            <input id="novo-dh" type="datetime-local" name="data_hora" required data-conflito="novo-efeito">
+          </div>
+          <div class="campo">
+            <label for="servico-loja">Serviço na loja</label>
+            <select id="servico-loja" name="servico_id">
+              <option value="">Sem serviço da lista</option>
+              {% for s in servicos %}<option value="{{ s.id }}">{{ s.nome }} · {{ s.preco|brl }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="campo">
+            <label for="motivo">Observação</label>
+            <input id="motivo" name="motivo" placeholder="Opcional. Se vazio, usa o nome do serviço">
+          </div>
+          <p class="dica">Atendimento na casa do tutor? Marque em <a href="{{ url_for('casa') }}">Vitality em Casa</a>, que confere a agenda do profissional.</p>
+          <div class="efeito" id="novo-efeito" role="status" hidden></div>
+          <button class="btn pri cheio">Agendar</button>
+          {% if not tutores %}<p class="dica">Cadastre um tutor e um pet antes de agendar.</p>{% endif %}
+        </form>
+      </div>
+    </div>
+
+    <!-- modo: ficha do atendimento selecionado -->
+    <div id="modo-ver" class="modo" hidden>
+      <div class="capa troca">
+        <div class="capa-linha">
+          <span class="plaq g" id="v-plaq" aria-hidden="true"></span>
+          <div><h2 id="v-pet"></h2><p id="v-especie"></p></div>
+        </div>
+        <div class="fita"><svg class="i"><use href="#i-user"/></svg><span id="v-tutor"></span></div>
+      </div>
+      <div class="folha">
+        <section class="troca">
+          <h3>Atendimento</h3>
+          <dl class="ficha">
+            <div><dt>Motivo</dt><dd id="v-motivo"></dd></div>
+            <div><dt>Onde</dt><dd id="v-onde"></dd></div>
+            <div id="v-preco-l"><dt>Preço</dt><dd id="v-preco"></dd></div>
+            <div><dt>Marcado para</dt><dd id="v-quando"></dd></div>
+            <div><dt>Situação</dt><dd id="v-status"></dd></div>
+          </dl>
+        </section>
+        <form method="post" class="form" id="v-form">
+          <h3>Remarcar</h3>
+          <div class="campo">
+            <label for="v-dh">Novo dia e horário</label>
+            <input id="v-dh" type="datetime-local" name="data_hora" required data-conflito="v-efeito">
+          </div>
+          <div class="efeito" id="v-efeito" role="status">Escolha o novo horário. A agenda avisa se já houver outro atendimento perto.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn pri" id="v-ok" disabled>Remarcar</button>
+            <button class="btn sec" type="button" data-novo>Novo agendamento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </aside>
+{% endblock %}

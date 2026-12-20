@@ -1,0 +1,68 @@
+{% extends "tutor/base.html" %}
+{% block titulo %}Agendar{% endblock %}
+{% block capa %}
+  <div class="t-capa">
+    <h1>Agendar</h1>
+    <p>Escolha o pet, o serviço, onde e o horário. Só aparecem horários livres.</p>
+  </div>
+{% endblock %}
+{% block content %}
+  <form method="post" class="t-passos" id="agendar" data-api="{{ url_for('tutor.api_horarios') }}" data-hoje="{{ hoje }}">
+    <fieldset class="t-passo">
+      <legend><span>1</span>Qual pet?</legend>
+      <div class="chips">
+        {% for p in pets %}
+          <label class="chip"><input type="radio" name="pet_id" value="{{ p.id }}" data-nome="{{ p.nome }}" required {% if p.id == pet_escolhido or (loop.first and not pet_escolhido) %}checked{% endif %}>
+            <span class="plaq c{{ (p.nome|length % 4) + 1 }}" aria-hidden="true">{{ p.nome[:1] }}</span>{{ p.nome }}</label>
+        {% else %}
+          <p class="t-vazio">Você ainda não tem pets cadastrados. Peça para a loja cadastrar.</p>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="t-passo">
+      <legend><span>2</span>Qual serviço?</legend>
+      <div class="t-servicos">
+        {% for s in servicos %}
+          <label class="t-servico">
+            <input type="radio" name="servico_id" value="{{ s.id }}" data-modalidade="{{ s.modalidade }}" data-nome="{{ s.nome }}" data-preco="{{ s.preco|brl }}" data-duracao="{{ s.duracao_min }}" required>
+            <span class="t-servico-topo"><b>{{ s.nome }}</b><span class="svc-preco">{{ s.preco|brl }}</span></span>
+            {% if s.descricao %}<small>{{ s.descricao }}</small>{% endif %}
+            <span class="svc-pe"><span class="svc-dur">{{ s.duracao_min }} min</span>
+              {% if s.modalidade in ('loja', 'ambos') %}<span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Loja</span>{% endif %}
+              {% if s.modalidade in ('casa', 'ambos') %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>{% endif %}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="t-passo">
+      <legend><span>3</span>Onde?</legend>
+      <div class="seg seg-2">
+        <label class="seg-op loja"><input type="radio" name="modalidade" value="loja" checked><svg class="i"><use href="#i-store"/></svg>Na loja</label>
+        <label class="seg-op casa"><input type="radio" name="modalidade" value="casa"><svg class="i"><use href="#i-home"/></svg>Em casa<small>Vitality em Casa</small></label>
+      </div>
+      <p class="dica" id="onde-dica" hidden></p>
+      <div class="campo" id="campo-endereco" hidden>
+        <label for="endereco">Endereço da visita</label>
+        <input id="endereco" name="endereco" maxlength="240" autocomplete="street-address" value="{{ endereco }}" placeholder="Rua, número, bairro">
+      </div>
+    </fieldset>
+
+    <fieldset class="t-passo">
+      <legend><span>4</span>Qual dia?</legend>
+      <div class="t-dias" id="dias" role="radiogroup" aria-label="Dias"></div>
+      <noscript><input type="date" name="dia" min="{{ hoje }}" required></noscript>
+    </fieldset>
+
+    <fieldset class="t-passo">
+      <legend><span>5</span>Qual horário?</legend>
+      <div class="t-horas" id="horas" aria-live="polite"><p class="dica">Escolha o serviço e o dia para ver os horários livres.</p></div>
+    </fieldset>
+
+    <div class="t-confirma">
+      <p id="resumo-agenda" aria-live="polite">Falta escolher o serviço, o dia e o horário.</p>
+      <button class="btn pri cheio" id="confirmar" disabled>Confirmar agendamento</button>
+    </div>
+  </form>
+{% endblock %}

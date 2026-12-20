@@ -1,0 +1,90 @@
+{% extends "tutor/base.html" %}
+{% block titulo %}Meus pets{% endblock %}
+{% block capa %}
+  {% set p = proximos[0] if proximos else None %}
+  {% set ultima = fotos[0] if fotos else None %}
+  {% if ultima %}<img class="t-fundo" src="{{ url_for('foto', nome=ultima.foto) }}" alt="">{% endif %}
+  <div class="t-capa">
+    <h1>Olá, {{ session.get('tutor_nome', '').split(' ')[0] }}!</h1>
+    {% if p %}
+      <p>{{ p.pet }} tem {{ (p.servico or p.motivo or 'atendimento')|lower }} <span data-dia="{{ p.data_hora[:10] }}">{{ p.data_hora[8:10] }}/{{ p.data_hora[5:7] }}</span> às {{ p.data_hora[11:16] }}.</p>
+    {% else %}
+      <p>Nada marcado por enquanto. Que tal agendar um cuidado?</p>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+  {% set p = proximos[0] if proximos else None %}
+  {% if p %}
+    <article class="tiquete" aria-label="Próximo cuidado">
+      <div class="tq-topo">
+        <span class="plaq g c{{ (p.pet|length % 4) + 1 }}" aria-hidden="true">{{ p.pet[:1] }}</span>
+        <div><small>Próximo cuidado</small><h2>{{ p.servico or p.motivo or 'Atendimento' }} de {{ p.pet }}</h2></div>
+      </div>
+      <div class="tq-corte" aria-hidden="true"></div>
+      <div class="tq-base">
+        <div><b><span data-dia="{{ p.data_hora[:10] }}">{{ p.data_hora[8:10] }}/{{ p.data_hora[5:7] }}</span>, {{ p.data_hora[11:16] }}</b>{{ 'Em casa' if p.modalidade == 'casa' else 'Na loja' }}{% if p.profissional %}, com {{ p.profissional.split(' ')[0] }}{% endif %}</div>
+        {% if p.modalidade == 'casa' %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>{% else %}<span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Loja</span>{% endif %}
+      </div>
+    </article>
+  {% endif %}
+
+  {% if fotos %}
+    {% set u = fotos[0] %}
+    <section aria-labelledby="t-ficou">
+      <div class="t-secao"><h2 id="t-ficou">Como {{ u.pet }} ficou</h2><a class="t-ver" href="{{ url_for('tutor.pet', id=u.pet_id) }}">Ver tudo</a></div>
+      <a class="t-ultimo" href="{{ url_for('tutor.pet', id=u.pet_id) }}">
+        <img src="{{ url_for('foto', nome=u.foto) }}" alt="Foto de {{ u.pet }} depois do atendimento" loading="lazy">
+        <p><b>{{ u.servico or 'Atendimento' }} {{ 'em casa' if u.modalidade == 'casa' else 'na loja' }}, {{ u.data_hora[8:10] }}/{{ u.data_hora[5:7] }}.</b>{% if u.observacao %} {{ u.observacao }}{% endif %}</p>
+      </a>
+    </section>
+  {% endif %}
+  <section aria-labelledby="t-agenda">
+    <div class="t-secao"><h2 id="t-agenda">Agendados</h2><a class="btn pri mini" href="{{ url_for('tutor.agendar') }}"><svg class="i"><use href="#i-plus"/></svg>Agendar</a></div>
+    <ul class="t-lista">
+      {% for a in proximos %}
+        <li class="t-ag {{ a.modalidade }}">
+          <div class="t-ag-data"><b>{{ a.data_hora[8:10] }}</b><small data-mes="{{ a.data_hora[:10] }}">{{ a.data_hora[5:7] }}</small></div>
+          <div class="t-ag-info">
+            <b>{{ a.servico or a.motivo }} · {{ a.pet }}</b>
+            <small><span data-dia="{{ a.data_hora[:10] }}">{{ a.data_hora[8:10] }}/{{ a.data_hora[5:7] }}</span>, {{ a.data_hora[11:16] }}{% if a.preco is not none %}, {{ a.preco|brl }}{% endif %}</small>
+            {% if a.modalidade == 'casa' %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa{% if a.profissional %}, com {{ a.profissional.split(' ')[0] }}{% endif %}</span>{% else %}<span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Na loja</span>{% endif %}
+          </div>
+          <form method="post" action="{{ url_for('tutor.cancelar', id=a.id) }}" onsubmit="return confirm('Cancelar {{ (a.servico or a.motivo or 'o atendimento')|e }} de {{ a.pet|e }}?');">
+            <button class="btn perigo mini">Cancelar</button>
+          </form>
+        </li>
+      {% else %}
+        <li class="t-vazio">Nenhum atendimento marcado. Toque em <b>Agendar</b> para escolher serviço, dia e horário.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section aria-labelledby="t-pets">
+    <div class="t-secao"><h2 id="t-pets">Meus pets</h2></div>
+    <ul class="t-pets">
+      {% for p in pets %}
+        <li>
+          <a href="{{ url_for('tutor.pet', id=p.id) }}">
+            <span class="plaq g c{{ (p.nome|length % 4) + 1 }}" aria-hidden="true">{{ p.nome[:1] }}</span>
+            <b>{{ p.nome }}</b>
+            <small>{{ p.especie }}{% if p.idade %}, {{ p.idade }}{% endif %}</small>
+          </a>
+        </li>
+      {% else %}
+        <li class="t-vazio">Nenhum pet cadastrado ainda. Peça para a loja cadastrar.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if fotos|length > 1 %}
+    <section aria-labelledby="t-fotos">
+      <div class="t-secao"><h2 id="t-fotos">Outras fotos</h2></div>
+      <ul class="galeria t-galeria">
+        {% for f in fotos[1:] %}
+          <li><a href="{{ url_for('tutor.pet', id=f.pet_id) }}"><img src="{{ url_for('foto', nome=f.foto) }}" alt="Foto de {{ f.pet }}" loading="lazy"><span>{{ f.pet }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

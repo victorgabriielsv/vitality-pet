@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block titulo %}Vitality em Casa{% endblock %}
+{% block layout_classe %}com-painel{% endblock %}
+{% block content %}
+  {% set ativas = visitas|rejectattr('status', 'equalto', 'Cancelado')|list %}
+  <div class="topo">
+    <h1>Vitality em Casa</h1>
+    <nav class="dia-nav" aria-label="Escolher o dia">
+      <a class="btn sec mini" href="{{ url_for('casa', dia=ontem) }}" title="Dia anterior"><svg class="i"><use href="#i-left"/></svg><span class="sr">Dia anterior</span></a>
+      <form method="get" class="dia-form">
+        <label class="sr" for="dia">Dia</label>
+        <input id="dia" type="date" name="dia" value="{{ dia }}" onchange="this.form.submit()">
+      </form>
+      <a class="btn sec mini" href="{{ url_for('casa', dia=amanha) }}" title="Próximo dia"><svg class="i"><use href="#i-right"/></svg><span class="sr">Próximo dia</span></a>
+      {% if dia != hoje %}<a class="btn sec mini" href="{{ url_for('casa') }}">Hoje</a>{% endif %}
+    </nav>
+  </div>
+  <p class="resumo">
+    <b data-dia="{{ dia }}">{{ dia[8:10] }}/{{ dia[5:7] }}/{{ dia[:4] }}</b>:
+    {% if ativas %}
+      {{ ativas|length }} {{ 'visita' if ativas|length == 1 else 'visitas' }} na rua, {{ ativas|sum(attribute='preco')|brl }} previstos.
+    {% else %}
+      nenhuma visita marcada. Use o painel ao lado para pedir a primeira.
+    {% endif %}
+  </p>
+
+  <section class="equipe-grade" aria-label="Agenda de cada profissional">
+    {% for pr in profissionais %}
+      {% set minhas = visitas|selectattr('profissional_id', 'equalto', pr.id)|list %}
+      {% set ativas_pr = minhas|rejectattr('status', 'equalto', 'Cancelado')|list %}
+      <article class="pista-casa" aria-labelledby="pr-{{ pr.id }}">
+        <header>
+          <span class="av" aria-hidden="true">{{ pr.nome[:1] }}</span>
+          <div><h2 id="pr-{{ pr.id }}">{{ pr.nome }}</h2>
+            <small>{% if ativas_pr %}{{ ativas_pr|length }} {{ 'visita' if ativas_pr|length == 1 else 'visitas' }}, até {{ ativas_pr[-1].data_hora[11:16] }}{% else %}Dia livre{% endif %}</small></div>
+        </header>
+        <ol class="visitas">
+          {% for v in minhas %}
+            <li class="visita {{ {'Concluído':'feita','Cancelado':'cancelada'}.get(v.status, '') }}">
+              <div class="v-topo">
+                <span class="hora">{{ v.data_hora[11:16] }}</span>
+                <span class="v-dur">{{ v.duracao_min }} min</span>
+                {% if v.status != 'Agendado' %}<span class="selo {{ 'concluido' if v.status == 'Concluído' else 'cancelado' }}">{{ v.status }}</span>{% endif %}
+              </div>
+              <div class="v-pet">
+                <span class="plaq c{{ (v.pet|length % 4) + 1 }}" aria-hidden="true">{{ v.pet[:1] }}</span>
+                <span><b><a href="{{ url_for('perfil_pet', id=v.pet_id) }}">{{ v.pet }}</a></b><small>{% if v.origem == 'tutor' %}Pelo app · {% endif %}{{ v.servico or v.motivo or 'Atendimento' }}{% if v.preco is not none %}, {{ v.preco|brl }}{% endif %}</small></span>
+              </div>
+              <p class="v-end"><svg class="i"><use href="#i-pin"/></svg>{{ v.endereco or 'Endereço não informado' }}</p>
+              <p class="v-tutor"><svg class="i"><use href="#i-user"/></svg>{{ v.tutor }}{% if v.telefone %}, {{ v.telefone }}{% endif %}</p>
+              {% if v.status == 'Concluído' %}
+                <div class="v-acoes"><a class="btn sec mini" href="{{ url_for('perfil_pet', id=v.pet_id) }}#acomp"><svg class="i"><use href="#i-camera"/></svg>Fotos e observações</a></div>
+              {% endif %}
+              {% if v.status == 'Agendado' %}
+                <div class="v-acoes">
+                  <form method="post" action="{{ url_for('status_visita', id=v.id) }}"><input type="hidden" name="status" value="Concluído"><button class="btn sec mini"><svg class="i"><use href="#i-check"/></svg>Concluir</button></form>
+                  <form method="post" action="{{ url_for('status_visita', id=v.id) }}" onsubmit="return confirm('Cancelar a visita de {{ v.pet|e }} às {{ v.data_hora[11:16] }}?');"><input type="hidden" name="status" value="Cancelado"><button class="btn perigo mini">Cancelar</button></form>
+                </div>
+              {% endif %}
+            </li>
+            {% if not loop.last and v.status != 'Cancelado' %}<li class="desloc" aria-hidden="true"><svg class="i"><use href="#i-car"/></svg>30 min de deslocamento</li>{% endif %}
+          {% else %}
+            <li class="livre">Nenhuma visita neste dia.</li>
+          {% endfor %}
+        </ol>
+      </article>
+    {% else %}
+      <div class="bloco vazio"><b>Ninguém da equipe atende em casa</b>Cadastre um profissional no painel ao lado.</div>
+    {% endfor %}
+  </section>
+{% endblock %}
+
+{% block painel %}
+  <aside class="cart" id="painel" aria-labelledby="t-pedir">
+    <div class="capa">
+      <div class="capa-linha">
+        <span class="ic-capa casa" aria-hidden="true"><svg class="i"><use href="#i-home"/></svg></span>
+        <div><h2 id="t-pedir">Pedir visita</h2><p>O profissional vai até a casa do tutor.</p></div>
+      </div>
+    </div>
+    <div class="folha">
+      <form method="post" class="form" id="novo">
+        <div class="campo">
+          <label for="tutor-select">Tutor</label>
+          <select name="tutor_id" id="tutor-select" required>
+            <option value="">Selecione o tutor</option>
+            {% for t in tutores %}<option value="{{ t.id }}">{{ t.nome }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="campo">
+          <label for="pet-select">Pet</label>
+          <select name="pet_id" id="pet-select" required>
+            <option value="">Selecione o tutor primeiro</option>
+            {% for p in pets %}<option value="{{ p.id }}" data-tutor="{{ p.tutor_id }}">{{ p.nome }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="campo">
+          <label for="servico-casa">Serviço</label>
+          <select name="servico_id" id="servico-casa" required>
+            <option value="">Selecione o serviço</option>
+            {% for s in servicos %}<option value="{{ s.id }}" data-duracao="{{ s.duracao_min }}">{{ s.nome }} · {{ s.preco|brl }} · {{ s.duracao_min }} min</option>{% endfor %}
+          </select>
+        </div>
+        <div class="campo">
+          <label for="prof-casa">Profissional</label>
+          <select name="profissional_id" id="prof-casa" required>
+            <option value="">Quem vai até lá</option>
+            {% for pr in profissionais %}<option value="{{ pr.id }}">{{ pr.nome }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="campo">
+          <label for="dh-casa">Dia e horário</label>
+          <input id="dh-casa" type="datetime-local" name="data_hora" value="{{ dia }}T09:00" required>
+        </div>
+        <div class="campo">
+          <label for="endereco">Endereço da visita</label>
+          <input id="endereco" name="endereco" maxlength="240" autocomplete="street-address" placeholder="Rua, número, bairro" required>
+        </div>
+        <div class="efeito" id="casa-efeito" role="status" hidden></div>
+        <button class="btn pri cheio" id="casa-ok">Marcar visita</button>
+        {% if not servicos %}<p class="dica">Nenhum serviço é feito em casa ainda. Marque “Em casa” ou “Nos dois” em <a href="{{ url_for('servicos') }}">Serviços</a>.</p>{% endif %}
+      </form>
+
+      <section>
+        <h3>Equipe</h3>
+        <ul class="equipe-lista">
+          {% for pr in equipe %}
+            <li><span class="av mini" aria-hidden="true">{{ pr.nome[:1] }}</span><span>{{ pr.nome }}<small>{{ pr.telefone or 'Sem telefone' }}</small></span>
+              <span class="tag {{ 'casa' if pr.atende_casa else 'loja' }}">{{ 'Vai até a casa' if pr.atende_casa else 'Só na loja' }}</span></li>
+          {% endfor %}
+        </ul>
+        <details class="add-prof">
+          <summary class="btn sec mini"><svg class="i"><use href="#i-plus"/></svg>Adicionar profissional</summary>
+          <form method="post" action="{{ url_for('profissionais') }}" class="form">
+            <div class="campo"><label for="pr-nome">Nome</label><input id="pr-nome" name="nome" maxlength="120" required></div>
+            <div class="campo"><label for="pr-tel">Telefone</label><input id="pr-tel" name="telefone" type="tel" placeholder="(00) 00000-0000"></div>
+            <button class="btn pri">Adicionar à equipe</button>
+          </form>
+        </details>
+      </section>
+    </div>
+  </aside>
+  <script id="agenda-casa" type="application/json">{{ agenda|tojson }}</script>
+{% endblock %}

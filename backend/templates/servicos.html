@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block titulo %}Serviços{% endblock %}
+{% block layout_classe %}com-painel{% endblock %}
+
+{% macro campos(pfx, s=None) %}
+  <div class="campo"><label for="{{ pfx }}-nome">Nome do serviço</label><input id="{{ pfx }}-nome" name="nome" maxlength="100" value="{{ s.nome if s else '' }}" placeholder="Banho e tosa, vacina…" required></div>
+  <div class="campo"><label for="{{ pfx }}-desc">Descrição</label><textarea id="{{ pfx }}-desc" name="descricao" maxlength="400" rows="3" placeholder="O que está incluído, em uma ou duas frases">{{ s.descricao if s else '' }}</textarea></div>
+  <div class="dupla">
+    <div class="campo"><label for="{{ pfx }}-preco">Preço (R$)</label><input id="{{ pfx }}-preco" name="preco" inputmode="decimal" placeholder="80,00" required></div>
+    <div class="campo"><label for="{{ pfx }}-dur">Duração (min)</label><input id="{{ pfx }}-dur" name="duracao_min" type="number" min="5" max="600" step="5" value="60" required></div>
+  </div>
+  <fieldset class="campo escolha">
+    <legend>Onde é feito</legend>
+    <div class="seg">
+      {% for v, rot in [('loja','Na loja'),('casa','Em casa'),('ambos','Nos dois')] %}
+        <label class="seg-op {{ v }}"><input type="radio" name="modalidade" value="{{ v }}" {% if v == 'ambos' %}checked{% endif %}><svg class="i"><use href="#{{ 'i-store' if v == 'loja' else ('i-home' if v == 'casa' else 'i-tag') }}"/></svg>{{ rot }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endmacro %}
+
+{% block content %}
+  {% set ativos = servicos|selectattr('ativo')|list %}
+  {% set inativos = servicos|rejectattr('ativo')|list %}
+  <div class="topo">
+    <h1>Serviços</h1>
+    <button class="btn pri" type="button" data-novo><svg class="i"><use href="#i-plus"/></svg>Novo serviço</button>
+  </div>
+  <p class="resumo"><b>{{ ativos|length }} {{ 'serviço ativo' if ativos|length == 1 else 'serviços ativos' }}</b>, com preço e onde cada um é feito. Os marcados “em casa” aparecem no Vitality em Casa.</p>
+
+  {% set grupos = [
+      ('ambos', 'Na loja e em casa', 'O tutor escolhe onde prefere.'),
+      ('loja', 'Só na loja', 'Precisam da estrutura da unidade.'),
+      ('casa', 'Só em casa', 'Feitos apenas na casa do tutor.'),
+  ] %}
+  {% for mod, titulo, sub in grupos %}
+    {% set itens = ativos|selectattr('modalidade', 'equalto', mod)|list %}
+    {% if itens %}
+      <section class="bloco" aria-labelledby="g-{{ mod }}">
+        <div class="bloco-cab">
+          <h2 id="g-{{ mod }}">{{ titulo }} <small class="muted">{{ sub }}</small></h2>
+        </div>
+        <ul class="svc-grade">
+          {% for s in itens %}
+            <li class="svc {{ s.modalidade }}" data-id="{{ s.id }}" data-nome="{{ s.nome }}" data-descricao="{{ s.descricao or '' }}"
+                data-preco="{{ '%.2f'|format(s.preco)|replace('.', ',') }}" data-duracao="{{ s.duracao_min }}" data-modalidade="{{ s.modalidade }}"
+                data-usos="{{ s.usos }}" data-editar="{{ url_for('editar_servico', id=s.id) }}" data-ativo-url="{{ url_for('alternar_servico', id=s.id) }}">
+              <button class="abrir" type="button"><span class="sr">Editar {{ s.nome }}</span></button>
+              <div class="svc-topo">
+                <span class="svc-preco">{{ s.preco|brl }}</span>
+                <span class="svc-dur">{{ s.duracao_min }} min</span>
+              </div>
+              <b class="svc-nome">{{ s.nome }}</b>
+              <p class="svc-desc">{{ s.descricao or 'Sem descrição.' }}</p>
+              <div class="svc-pe">
+                {% if s.modalidade in ('loja', 'ambos') %}<span class="tag loja"><svg class="i"><use href="#i-store"/></svg>Loja</span>{% endif %}
+                {% if s.modalidade in ('casa', 'ambos') %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>{% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  {% endfor %}
+
+  {% if not ativos %}
+    <section class="bloco"><div class="vazio"><b>Nenhum serviço ativo</b>Cadastre o primeiro no painel ao lado: nome, preço e onde ele é feito.</div></section>
+  {% endif %}
+
+  {% if inativos %}
+    <section class="bloco" aria-labelledby="g-off">
+      <div class="bloco-cab"><h2 id="g-off">Desativados <small class="muted">Não aparecem para agendar. O histórico continua.</small></h2></div>
+      <ul class="lista">
+        {% for s in inativos %}
+          <li>
+            <span class="info"><span class="nome">{{ s.nome }}</span><small>{{ s.preco|brl }}, {{ s.duracao_min }} min, {{ MODALIDADES_SERVICO[s.modalidade]|lower }}</small></span>
+            <span class="lado">
+              <form method="post" action="{{ url_for('alternar_servico', id=s.id) }}"><button class="btn sec mini">Reativar</button></form>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}
+
+{% block painel %}
+  <aside class="cart" id="painel-svc" aria-live="polite">
+    <div id="svc-novo" class="modo">
+      <div class="capa">
+        <h2>Novo serviço</h2>
+        <p>Preço, duração e onde ele é feito.</p>
+      </div>
+      <div class="folha">
+        <form method="post" class="form" id="novo">
+          {{ campos('n') }}
+          <button class="btn pri cheio">Cadastrar serviço</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="svc-ver" class="modo" hidden>
+      <div class="capa">
+        <div class="capa-linha">
+          <span class="ic-capa" aria-hidden="true"><svg class="i"><use href="#i-tag"/></svg></span>
+          <div><h2 id="sv-nome"></h2><p id="sv-resumo"></p></div>
+        </div>
+        <div class="fita"><svg class="i"><use href="#i-cal"/></svg><span id="sv-usos"></span></div>
+      </div>
+      <div class="folha">
+        <form method="post" class="form" id="sv-form">
+          <h3>Editar serviço</h3>
+          {{ campos('e') }}
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn pri">Salvar alterações</button>
+            <button class="btn sec" type="button" data-novo>Novo serviço</button>
+          </div>
+        </form>
+        <form method="post" id="sv-desativar" onsubmit="return confirm('Desativar este serviço? Ele some da lista para agendar, mas o histórico continua.');">
+          <button class="btn perigo mini">Desativar serviço</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+{% endblock %}

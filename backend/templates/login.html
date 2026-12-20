@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block publico %}
+  <div class="entrar">
+    <section class="entrar-capa">
+      <img class="entrar-foto" src="{{ url_for('static', filename='img/login-tutora-golden.jpg') }}" alt="" aria-hidden="true">
+      <span class="marca">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#fff"/><circle cx="15" cy="5.5" r="2" fill="#2B44C9"/><circle cx="8.8" cy="13" r="1.9" fill="#2B44C9"/><circle cx="12.3" cy="9.6" r="1.8" fill="#2B44C9"/><circle cx="17.7" cy="9.6" r="1.8" fill="#2B44C9"/><circle cx="21.2" cy="13" r="1.9" fill="#2B44C9"/><path d="M10.5 19c0-2.6 2-4.6 4.5-4.6s4.5 2 4.5 4.6c0 1.7-1.6 2.6-4.5 2.6s-4.5-.9-4.5-2.6z" fill="#2B44C9"/></svg>
+        <span>Vitality Pet</span>
+      </span>
+      <h1>Do balcão até a casa do tutor.</h1>
+      <p>Tutores, pets e agenda num só lugar, para o pet shop cuidar de cada animal com praticidade.</p>
+      <div class="selos-capa" aria-hidden="true">
+        <span style="background:var(--menta);transform:rotate(-2deg)">Praticidade<small>Agenda em poucos cliques</small></span>
+        <span style="background:var(--limao);transform:rotate(1.5deg)">Cuidado<small>Cada pet com sua ficha</small></span>
+        <span style="background:var(--rosa);transform:rotate(-1deg)">Comodidade<small>Atendimento em casa</small></span>
+      </div>
+      <small class="credito">Foto: Jackie Best, Unsplash</small>
+    </section>
+
+    <section class="entrar-form">
+      <div class="caixa">
+        {% with msgs = get_flashed_messages(with_categories=true) %}
+          {% for c, m in msgs %}
+            <div class="alerta {{ c }}" role="status">
+              <svg class="i"><use href="#{{ 'i-check' if c == 'success' else 'i-alert' }}"/></svg>{{ m }}
+            </div>
+          {% endfor %}
+        {% endwith %}
+        <h2>Entrar no sistema</h2>
+        <p>Use o e-mail e a senha da sua conta.</p>
+        <form method="post" class="form">
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" name="email" placeholder="seu@email.com" autocomplete="username" required autofocus>
+          </div>
+          <div class="campo">
+            <label for="password">Senha</label>
+            <input id="password" type="password" name="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn pri cheio">Entrar</button>
+        </form>
+        <div class="demo"><b>Acesso de demonstração</b><br>E-mail: admin@vitalitypet.com<br>Senha: Admin@123</div>
+      </div>
+    </section>
+  </div>
+{% endblock %}

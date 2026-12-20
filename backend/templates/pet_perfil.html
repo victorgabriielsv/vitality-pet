@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block titulo %}{{ pet.nome }}{% endblock %}
+{% set selo = {'Agendado':'agendado','Concluído':'concluido','Cancelado':'cancelado'} %}
+{% block acoes_topo %}
+  <a class="btn sec" href="{{ url_for('agendamentos') }}#novo"><svg class="i"><use href="#i-cal"/></svg>Agendar na loja</a>
+  <a class="btn pri" href="{{ url_for('casa') }}#novo"><svg class="i"><use href="#i-home"/></svg>Pedir visita</a>
+{% endblock %}
+{% block content %}
+  {% set fotos = [] %}
+  {% for a in atendimentos %}{% for c in a.acomps if c.foto %}{% set _ = fotos.append(c) %}{% endfor %}{% endfor %}
+  {% set retrato = fotos|sort(attribute='criado_em', reverse=true)|first if fotos else None %}
+
+  <a class="voltar" href="{{ url_for('pets') }}"><svg class="i"><use href="#i-left"/></svg>Pets</a>
+
+  <div class="ficha-grade">
+    <div class="ficha-col">
+      <article class="carteira" aria-label="Carteirinha de {{ pet.nome }}">
+        {% if retrato %}
+          <img class="retrato" src="{{ url_for('foto', nome=retrato.foto) }}" alt="Foto de {{ pet.nome }}">
+        {% else %}
+          <div class="retrato c{{ (pet.nome|length % 4) + 1 }}" aria-hidden="true"><span>{{ pet.nome[:1] }}</span></div>
+        {% endif %}
+        <div class="dados">
+          <span class="furo" aria-hidden="true"></span>
+          <small>Carteirinha Vitality Pet</small>
+          <h1>{{ pet.nome }}</h1>
+          <p class="raca">{{ pet.especie }}{% if pet.raca %}, {{ pet.raca }}{% endif %}{% if idade %}, {{ idade }}{% endif %}</p>
+          <dl>
+            <div><dt>Tutor</dt><dd>{{ pet.tutor }}</dd></div>
+            {% if pet.telefone %}<div><dt>Telefone</dt><dd>{{ pet.telefone }}</dd></div>{% endif %}
+            {% if pet.data_nascimento %}<div><dt>Nascimento</dt><dd>{{ pet.data_nascimento[8:10] }}/{{ pet.data_nascimento[5:7] }}/{{ pet.data_nascimento[:4] }}</dd></div>{% endif %}
+            <div><dt>Atendimentos</dt><dd>{{ resumo.feitos }} {{ 'feito' if resumo.feitos == 1 else 'feitos' }}</dd></div>
+            <div><dt>Em casa</dt><dd>{{ resumo.em_casa }} {{ 'visita' if resumo.em_casa == 1 else 'visitas' }}</dd></div>
+            <div><dt>Fotos</dt><dd>{{ resumo.fotos }} {{ 'enviada' if resumo.fotos == 1 else 'enviadas' }}</dd></div>
+          </dl>
+          {% if pet.tutor_endereco %}<p class="end"><svg class="i"><use href="#i-pin"/></svg>{{ pet.tutor_endereco }}</p>{% endif %}
+        </div>
+        {% if resumo.ultimo %}
+          <div class="carimbos" aria-label="Último atendimento">
+            <span class="carimbo k1">Último cuidado<small>{{ resumo.ultimo[8:10] }}/{{ resumo.ultimo[5:7] }}/{{ resumo.ultimo[:4] }}</small></span>
+          </div>
+        {% endif %}
+      </article>
+
+      <section class="historia" id="historico" aria-labelledby="t-hist">
+        <div class="historia-cab">
+          <h2 id="t-hist">Tudo que {{ pet.nome }} já fez</h2>
+          {% if atendimentos %}
+            <div class="filtro-hist" role="group" aria-label="Filtrar histórico">
+              <button type="button" aria-pressed="true" data-f="todos">Tudo</button>
+              <button type="button" aria-pressed="false" data-f="loja">Loja</button>
+              <button type="button" aria-pressed="false" data-f="casa">Em casa</button>
+            </div>
+          {% endif %}
+        </div>
+        <ol class="hist">
+          {% for a in atendimentos %}
+            <li class="h-marco {{ a.modalidade }} {{ selo.get(a.status, '') }}" id="ag-{{ a.id }}">
+              <div class="h-dia"><b>{{ a.data_hora[8:10] }}</b><span data-mes="{{ a.data_hora[:10] }}">{{ a.data_hora[5:7] }}/{{ a.data_hora[2:4] }}</span></div>
+              <div class="h-eixo"><span class="h-ponto {{ a.modalidade }}"><svg class="i"><use href="#{{ 'i-home' if a.modalidade == 'casa' else 'i-store' }}"/></svg></span></div>
+              <div class="h-corpo">
+                <h3>{{ a.servico or a.motivo or 'Atendimento' }} <span class="selo {{ selo.get(a.status, 'neutro') }}">{{ a.status }}</span></h3>
+                <p class="h-quem">{{ 'Em casa' if a.modalidade == 'casa' else 'Na loja' }}, {{ a.data_hora[11:16] }}{% if a.profissional %}, com {{ a.profissional }}{% endif %}{% if a.endereco and a.modalidade == 'casa' %}, {{ a.endereco }}{% endif %}.{% if a.preco is not none %} {{ a.preco|brl }}.{% endif %}{% if a.origem == 'tutor' %} Marcado pelo tutor no app.{% endif %}</p>
+                {% for c in a.acomps %}
+                  <div class="nota{{ ' sem-foto' if not c.foto }}">
+                    {% if c.foto %}<a href="{{ url_for('foto', nome=c.foto) }}" target="_blank" rel="noopener"><img src="{{ url_for('foto', nome=c.foto) }}" alt="Foto de {{ pet.nome }} depois do atendimento" loading="lazy"></a>{% endif %}
+                    {% if c.observacao %}<p>{{ c.observacao }}</p>{% elif c.foto %}<p class="muted">Foto enviada ao tutor.</p>{% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </li>
+          {% else %}
+            <li class="vazio"><div><b>Nenhum atendimento ainda</b>Quando {{ pet.nome }} for atendido, o histórico aparece aqui.</div></li>
+          {% endfor %}
+        </ol>
+      </section>
+    </div>
+
+    {% set feitos = atendimentos|selectattr('status', 'equalto', 'Concluído')|list %}
+    {% set opcoes = feitos if feitos else atendimentos|rejectattr('status', 'equalto', 'Cancelado')|list %}
+    <aside class="depois" aria-labelledby="t-depois">
+      <h2 id="t-depois">Depois do atendimento</h2>
+      <p>Conte como {{ pet.nome }} ficou e mande uma foto. {{ pet.tutor.split(' ')[0] }} vê na área do tutor.</p>
+      <form method="post" action="{{ url_for('novo_acompanhamento', id=pet.id) }}" enctype="multipart/form-data" class="form" id="acomp">
+        <div class="campo">
+          <label for="ag">Atendimento</label>
+          <select id="ag" name="agendamento_id" required>
+            {% for a in opcoes %}<option value="{{ a.id }}">{{ a.data_hora[8:10] }}/{{ a.data_hora[5:7] }}, {{ a.servico or a.motivo or 'Atendimento' }}</option>
+            {% else %}<option value="">Nenhum atendimento ainda</option>{% endfor %}
+          </select>
+        </div>
+        <div class="campo"><label for="obs">Observação</label><textarea id="obs" name="observacao" maxlength="600" rows="3" placeholder="Ficou calmo no banho, pelagem sem nós…"></textarea></div>
+        <div class="campo">
+          <label for="foto-up">Foto</label>
+          <label class="envio" for="foto-up">
+            <span id="foto-texto"><svg class="i"><use href="#i-camera"/></svg>Escolher foto<small>JPG, PNG ou WebP, até 6 MB</small></span>
+          </label>
+          <input id="foto-up" class="sr" type="file" name="foto" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <button class="btn pri cheio" {% if not opcoes %}disabled{% endif %}>Enviar para {{ pet.tutor.split(' ')[0] }}</button>
+        <p class="dica aviso-tutor"><svg class="i"><use href="#i-eye"/></svg>Aparece na área do tutor na hora.</p>
+      </form>
+    </aside>
+  </div>
+{% endblock %}

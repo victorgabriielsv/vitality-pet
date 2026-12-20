@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Pets{% endblock %}
+{% block layout_classe %}com-painel{% endblock %}
+{% block content %}
+  <div class="topo"><h1>Pets</h1></div>
+  <p class="resumo">Cada pet pertence a um tutor. Abra um pet para ver o histórico, as observações e as fotos.</p>
+
+  <section class="bloco" aria-labelledby="t-pets">
+    <div class="bloco-cab"><h2 id="t-pets">{{ pets|length }} {{ 'pet cadastrado' if pets|length == 1 else 'pets cadastrados' }}</h2></div>
+    <ul class="lista">
+      {% for p in pets %}
+        <li class="ag-item">
+          <a class="abrir" href="{{ url_for('perfil_pet', id=p.id) }}"><span class="sr">Abrir a ficha de {{ p.nome }}</span></a>
+          <span class="plaq c{{ (p.nome|length % 4) + 1 }}" aria-hidden="true">{{ p.nome[:1] }}</span>
+          <span class="info"><span class="nome">{{ p.nome }}</span><small>{{ p.especie }}{% if p.raca %}, {{ p.raca }}{% endif %}{% if p.data_nascimento %}. Nasceu em {{ p.data_nascimento[8:10] }}/{{ p.data_nascimento[5:7] }}/{{ p.data_nascimento[:4] }}{% endif %}</small></span>
+          <span class="lado"><span class="selo neutro">Tutor: {{ p.tutor }}</span></span>
+        </li>
+      {% else %}
+        <li class="vazio"><div><b>Nenhum pet cadastrado</b>Use o formulário ao lado. Se ainda não há tutores, <a href="{{ url_for('tutores') }}">cadastre um primeiro</a>.</div></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}
+
+{% block painel %}
+  <aside class="cart" aria-labelledby="t-novo">
+    <div class="capa">
+      <h2 id="t-novo">Novo pet</h2>
+      <p>Ele já fica vinculado ao tutor escolhido.</p>
+    </div>
+    <div class="folha">
+      <form method="post" class="form" id="novo">
+        <div class="campo"><label for="nome">Nome do pet</label><input id="nome" name="nome" required></div>
+        <div class="dupla">
+          <div class="campo"><label for="especie">Espécie</label>
+            <select id="especie" name="especie"><option>Cão</option><option>Gato</option><option>Ave</option><option>Outro</option></select>
+          </div>
+          <div class="campo"><label for="nasc">Nascimento</label><input id="nasc" type="date" name="data_nascimento"></div>
+        </div>
+        <div class="campo"><label for="raca">Raça</label><input id="raca" name="raca" placeholder="Sem raça definida"></div>
+        <div class="campo"><label for="tutor">Tutor responsável</label>
+          <select id="tutor" name="tutor_id" required>
+            <option value="">Selecione o tutor</option>
+            {% for t in tutores %}<option value="{{ t.id }}">{{ t.nome }}</option>{% endfor %}
+          </select>
+        </div>
+        <button class="btn pri cheio">Cadastrar pet</button>
+      </form>
+    </div>
+  </aside>
+{% endblock %}

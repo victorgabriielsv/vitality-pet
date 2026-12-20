@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block titulo %}Lembretes{% endblock %}
+{% block layout_classe %}com-painel{% endblock %}
+
+{% macro botao(item) %}
+  {% if item.link %}
+    <a class="btn zap mini" href="{{ item.link }}" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Abrir no WhatsApp</a>
+  {% else %}
+    <span class="selo neutro" title="Cadastre o telefone com DDD em Tutores">Sem telefone com DDD</span>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+  <div class="topo"><h1>Lembretes</h1></div>
+  <p class="resumo">Mensagens prontas para mandar pelo WhatsApp. O botão abre a conversa com o texto escrito; você confere e envia. Nada sai sozinho.</p>
+
+  <section class="bloco" aria-labelledby="t-prox">
+    <div class="bloco-cab"><h2 id="t-prox">Próximas 48 horas <small class="muted">Evita falta e atraso.</small></h2></div>
+    <ul class="lista lembretes">
+      {% for a in proximos %}
+        <li>
+          <span class="plaq c{{ (a.pet|length % 4) + 1 }}" aria-hidden="true">{{ a.pet[:1] }}</span>
+          <span class="info">
+            <span class="nome">{{ a.pet }}, {{ a.quando }} às {{ a.data_hora[11:16] }} {% if a.modalidade == 'casa' %}<span class="tag casa"><svg class="i"><use href="#i-home"/></svg>Em casa</span>{% endif %}</span>
+            <small>Para {{ a.tutor }}{% if a.telefone %}, {{ a.telefone }}{% endif %}</small>
+            <q class="msg">{{ a.mensagem }}</q>
+          </span>
+          <span class="lado">{{ botao(a) }}</span>
+        </li>
+      {% else %}
+        <li class="vazio"><div><b>Nada nas próximas 48 horas</b>Quando houver atendimento marcado para hoje ou amanhã, o lembrete aparece aqui.</div></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-ret">
+    <div class="bloco-cab"><h2 id="t-ret">Hora de voltar <small class="muted">Pets sem atendimento há mais de {{ dias_retorno }} dias e sem nada marcado.</small></h2></div>
+    <ul class="lista lembretes">
+      {% for r in retorno %}
+        <li>
+          <span class="plaq c{{ (r.pet|length % 4) + 1 }}" aria-hidden="true">{{ r.pet[:1] }}</span>
+          <span class="info">
+            <span class="nome"><a href="{{ url_for('perfil_pet', id=r.pet_id) }}">{{ r.pet }}</a>, {{ r.dias }} dias sem vir</span>
+            <small>Último: {{ r.servico or 'atendimento' }}. Tutor {{ r.tutor }}</small>
+            <q class="msg">{{ r.mensagem }}</q>
+          </span>
+          <span class="lado">{{ botao(r) }}</span>
+        </li>
+      {% else %}
+        <li class="vazio"><div><b>Todos em dia</b>Nenhum pet passou de {{ dias_retorno }} dias sem atendimento.</div></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}
+
+{% block painel %}
+  <aside class="cart" aria-labelledby="t-app">
+    <div class="capa">
+      <div class="capa-linha">
+        <span class="ic-capa" aria-hidden="true"><svg class="i"><use href="#i-bell"/></svg></span>
+        <div><h2 id="t-app">Convide para o app</h2><p>Tutores que ainda não entraram na área deles.</p></div>
+      </div>
+    </div>
+    <div class="folha">
+      <p class="dica" style="margin:0">No primeiro acesso o tutor usa o e-mail e o CPF do cadastro e cria uma senha. Depois agenda sozinho e vê as fotos do pet.</p>
+      <ul class="equipe-lista convites">
+        {% for t in sem_app %}
+          <li><span class="av mini" aria-hidden="true">{{ t.tutor[:1] }}</span>
+            <span>{{ t.tutor }}<small>{{ t.email or 'Sem e-mail: cadastre para ele entrar' }}</small></span>
+            {% if t.link and t.email %}<a class="btn zap mini icone" href="{{ t.link }}" target="_blank" rel="noopener" title="Convidar {{ t.tutor }} pelo WhatsApp"><svg class="i"><use href="#i-chat"/></svg><span class="sr">Convidar {{ t.tutor }} pelo WhatsApp</span></a>{% endif %}
+          </li>
+        {% else %}
+          <li class="dica">Todos os tutores já usam o app.</li>
+        {% endfor %}
+      </ul>
+      <a class="btn sec cheio" href="{{ url_for('tutor.entrar') }}" target="_blank" rel="noopener">Ver a área do tutor</a>
+    </div>
+  </aside>
+{% endblock %}

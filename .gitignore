@@ -1,0 +1,17 @@
+# Segredos e configuração local
+.env
+backend/.env
+
+# Banco de dados (dados reais ficam só no computador; o esquema está em database/vitality_pet.sql)
+database/*.sqlite
+*.sqlite-journal
+
+# Fotos enviadas pelos atendimentos
+uploads/
+backend/uploads/
+
+# Arquivos gerados
+__pycache__/
+*.pyc
+.impeccable/
+backend/.impeccable/

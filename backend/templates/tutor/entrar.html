@@ -1,0 +1,23 @@
+{% extends "tutor/base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block capa %}
+  <div class="t-capa">
+    <h1>Seu pet, na palma da mão.</h1>
+    <p>Agende banho, vacina e visitas em casa, e veja as fotos depois de cada atendimento.</p>
+  </div>
+{% endblock %}
+{% block content %}
+  <section class="t-cartao">
+    <h2>Entrar</h2>
+    <form method="post" class="form">
+      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" name="email" autocomplete="username" inputmode="email" required></div>
+      <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" name="senha" autocomplete="current-password" required></div>
+      <button class="btn pri cheio">Entrar</button>
+    </form>
+  </section>
+  <a class="t-link-cartao" href="{{ url_for('tutor.primeiro_acesso') }}">
+    <span class="ic casa"><svg class="i"><use href="#i-user"/></svg></span>
+    <span><b>Primeira vez aqui?</b><small>Crie sua senha com o e-mail e o CPF do cadastro na loja.</small></span>
+    <svg class="i"><use href="#i-right"/></svg>
+  </a>
+{% endblock %}

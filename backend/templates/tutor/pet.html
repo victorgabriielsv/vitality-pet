@@ -1,0 +1,43 @@
+{% extends "tutor/base.html" %}
+{% block titulo %}{{ pet.nome }}{% endblock %}
+{% set selo = {'Agendado':'agendado','Concluído':'concluido','Cancelado':'cancelado'} %}
+{% block capa %}
+  <div class="t-capa">
+    <a class="t-voltar" href="{{ url_for('tutor.inicio') }}"><svg class="i"><use href="#i-left"/></svg>Meus pets</a>
+    <div class="capa-linha">
+      <span class="plaq g c{{ (pet.nome|length % 4) + 1 }}" aria-hidden="true">{{ pet.nome[:1] }}</span>
+      <div><h1>{{ pet.nome }}</h1><p>{{ pet.especie }}{% if pet.raca %}, {{ pet.raca }}{% endif %}{% if idade %}, {{ idade }}{% endif %}</p></div>
+    </div>
+    <div class="t-mini-numeros">
+      <span><b>{{ resumo.feitos }}</b>{{ 'cuidado' if resumo.feitos == 1 else 'cuidados' }}</span>
+      <span><b>{{ resumo.fotos }}</b>{{ 'foto' if resumo.fotos == 1 else 'fotos' }}</span>
+      <span><b>{{ resumo.em_casa }}</b>em casa</span>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+  <a class="btn pri cheio" href="{{ url_for('tutor.agendar', pet=pet.id) }}"><svg class="i"><use href="#i-plus"/></svg>Agendar para {{ pet.nome }}</a>
+  <section aria-labelledby="t-hist">
+    <div class="t-secao"><h2 id="t-hist">Diário de {{ pet.nome }}</h2></div>
+    <ol class="linha-tempo">
+      {% for a in atendimentos if a.status != 'Cancelado' %}
+        <li class="marco {{ a.modalidade }} {{ selo.get(a.status, '') }}">
+          <div class="marco-cab">
+            <span class="marco-data" data-dia="{{ a.data_hora[:10] }}">{{ a.data_hora[8:10] }}/{{ a.data_hora[5:7] }}/{{ a.data_hora[:4] }}</span>
+            {% if a.status == 'Agendado' %}<span class="selo agendado">Marcado</span>{% endif %}
+          </div>
+          <b>{{ a.servico or a.motivo or 'Atendimento' }}</b>
+          <small class="muted">{{ 'Em casa' if a.modalidade == 'casa' else 'Na loja' }}{% if a.profissional %}, com {{ a.profissional }}{% endif %}</small>
+          {% for c in a.acomps %}
+            <div class="acomp">
+              {% if c.foto %}<img src="{{ url_for('foto', nome=c.foto) }}" alt="{{ pet.nome }} depois do atendimento" loading="lazy">{% endif %}
+              {% if c.observacao %}<p>{{ c.observacao }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </li>
+      {% else %}
+        <li class="t-vazio">O diário começa no primeiro atendimento. Depois de cada um, a equipe conta como foi e manda fotos.</li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endblock %}
