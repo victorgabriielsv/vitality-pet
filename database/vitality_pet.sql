@@ -102,7 +102,7 @@ CREATE INDEX idx_ag_profissional ON agendamentos(profissional_id, data_hora);
 INSERT INTO usuarios(nome,email,senha_hash) VALUES
 ('Administrador','admin@vitalitypet.com','pbkdf2:sha256:600000$vetcare-demo-salt$e7c26ff53fdd6321f86f543a48aea410fcf589ccedafe863761270c71aa7e515'),('Marina Costa','marina@vetcare.com','pbkdf2:sha256:600000$vetcare-demo-salt$e7c26ff53fdd6321f86f543a48aea410fcf589ccedafe863761270c71aa7e515'),('Rafael Lima','rafael@vetcare.com','pbkdf2:sha256:600000$vetcare-demo-salt$e7c26ff53fdd6321f86f543a48aea410fcf589ccedafe863761270c71aa7e515');
 INSERT INTO tutores(nome,telefone,email,cpf_criptografado) VALUES
-('Ana Souza','(81) 99911-2233','ana@email.com','gAAAAABrD0GJtyHiE9LghXaCqaaNJI7E8zbY8qPwrb4wJjhhriXvPPB8RIMJcn5kfQFPZlrsYlzSKSEayJ7Q8XggNQ15_Qya5w=='),('Bruno Lima','(81) 98822-3344','bruno@email.com','gAAAAABrD0GJK-POi4FwiZJPJAwGWpeUHr6S_F9Ik3hDPhv_pxQQkys0Tlys0-OvUBflZml0TjGVs1NJ5sgBUggHHWzRZpLeEw=='),('Carla Mendes','(81) 97733-4455','carla@email.com','gAAAAABrD0GJ5SU448Xwhc9-r17AMPj_WGFQwRrtSXqH0N466r0jL_uxSXRP6iPVUJMsEiS9Fwa6TGdP7Z8WU0VX0uP63TzFVw==');
+('Ana Souza','(81) 90000-0001','ana@email.com','gAAAAABrD0GJtyHiE9LghXaCqaaNJI7E8zbY8qPwrb4wJjhhriXvPPB8RIMJcn5kfQFPZlrsYlzSKSEayJ7Q8XggNQ15_Qya5w=='),('Bruno Lima','(81) 90000-0002','bruno@email.com','gAAAAABrD0GJK-POi4FwiZJPJAwGWpeUHr6S_F9Ik3hDPhv_pxQQkys0Tlys0-OvUBflZml0TjGVs1NJ5sgBUggHHWzRZpLeEw=='),('Carla Mendes','(81) 90000-0003','carla@email.com','gAAAAABrD0GJ5SU448Xwhc9-r17AMPj_WGFQwRrtSXqH0N466r0jL_uxSXRP6iPVUJMsEiS9Fwa6TGdP7Z8WU0VX0uP63TzFVw==');
 INSERT INTO pets(nome,especie,raca,data_nascimento,tutor_id) VALUES
 ('Luna','Cão','Golden Retriever','2021-04-12',1),('Mingau','Gato','SRD','2022-08-20',2),('Thor','Cão','Beagle','2020-11-03',3);
 INSERT INTO agendamentos(data_hora,motivo,status,tutor_id,pet_id) VALUES
@@ -110,4 +110,4 @@ INSERT INTO agendamentos(data_hora,motivo,status,tutor_id,pet_id) VALUES
 INSERT INTO servicos(nome,descricao,preco,duracao_min,modalidade) VALUES
 ('Banho e tosa','Banho com shampoo neutro, secagem, tosa higiênica e perfume.',80,90,'ambos'),('Consulta de rotina','Avaliação clínica geral com o veterinário.',150,30,'loja'),('Vacina V10','Aplicação da vacina múltipla com registro na carteirinha.',120,20,'ambos'),('Corte de unhas','Corte e lixa das unhas com cuidado para não machucar.',35,20,'ambos');
 INSERT INTO profissionais(nome,telefone,atende_casa) VALUES
-('Júlia Andrade','(81) 99101-2020',1),('Pedro Rocha','(81) 99202-3030',1),('Camila Torres','(81) 99303-4040',0);
+('Júlia Andrade','(81) 90000-0011',1),('Pedro Rocha','(81) 90000-0012',1),('Camila Torres','(81) 90000-0013',0);

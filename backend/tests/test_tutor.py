@@ -211,8 +211,8 @@ class TestAgendarTutor(BaseTutor):
 class TestLembretes(Base):
     def test_link_whatsapp(self):
         from regras import link_whatsapp
-        self.assertTrue(link_whatsapp("(81) 99911-2233", "Oi").startswith("https://wa.me/5581999112233?text=Oi"))
-        self.assertIsNone(link_whatsapp("99911-2233", "Oi"))
+        self.assertTrue(link_whatsapp("(81) 90000-0001", "Oi").startswith("https://wa.me/5581900000001?text=Oi"))
+        self.assertIsNone(link_whatsapp("90000-0001", "Oi"))
         self.assertIsNone(link_whatsapp("", "Oi"))
 
     def test_tela_lembretes(self):

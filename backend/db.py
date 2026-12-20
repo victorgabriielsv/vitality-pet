@@ -96,9 +96,9 @@ _SERVICOS_EXEMPLO = [
 ]
 
 _PROFISSIONAIS_EXEMPLO = [
-    ("Júlia Andrade", "(81) 99101-2020", 1),
-    ("Pedro Rocha", "(81) 99202-3030", 1),
-    ("Camila Torres", "(81) 99303-4040", 0),
+    ("Júlia Andrade", "(81) 90000-0011", 1),
+    ("Pedro Rocha", "(81) 90000-0012", 1),
+    ("Camila Torres", "(81) 90000-0013", 0),
 ]
 
 

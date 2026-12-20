@@ -17,7 +17,7 @@ class TestBusca(Base):
         self.assertNotIn("Carla Mendes", html)
 
     def test_acha_pelo_telefone_com_ou_sem_pontuacao(self):
-        for termo in ("99911-2233", "999112233", "(81) 99911"):
+        for termo in ("90000-0001", "900000001", "(81) 90000-0001"):
             html = self.buscar(termo)
             self.assertIn("Ana Souza", html, termo)
             self.assertNotIn("Bruno Lima", html, termo)
