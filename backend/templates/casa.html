@@ -21,7 +21,7 @@
   <p class="resumo">
     <b data-dia="{{ dia }}">{{ dia[8:10] }}/{{ dia[5:7] }}/{{ dia[:4] }}</b>:
     {% if ativas %}
-      {{ ativas|length }} {{ 'visita' if ativas|length == 1 else 'visitas' }} na rua, {{ ativas|sum(attribute='preco')|brl }} previstos.
+      {{ ativas|length }} {{ 'visita' if ativas|length == 1 else 'visitas' }} na rua, {{ ativas|selectattr('preco')|sum(attribute='preco')|brl }} previstos.
     {% else %}
       nenhuma visita marcada. Use o formulário <a href="#novo">Pedir visita</a> para marcar a primeira.
     {% endif %}
@@ -36,6 +36,13 @@
           <span class="av" aria-hidden="true">{{ pr.nome[:1] }}</span>
           <div><h2 id="pr-{{ pr.id }}">{{ pr.nome }}</h2>
             <small>{% if ativas_pr %}{{ ativas_pr|length }} {{ 'visita' if ativas_pr|length == 1 else 'visitas' }}, até {{ ativas_pr[-1].data_hora[11:16] }}{% else %}Dia livre{% endif %}</small></div>
+          {% if ativas_pr %}
+            {% set feitas = ativas_pr|selectattr('status', 'equalto', 'Concluído')|list|length %}
+            <div class="pista-prog" role="progressbar" aria-label="Visitas feitas por {{ pr.nome.split(' ')[0] }}" aria-valuemin="0" aria-valuemax="{{ ativas_pr|length }}" aria-valuenow="{{ feitas }}">
+              <span class="gomos mini" aria-hidden="true">{% for v in ativas_pr %}<span class="gomo{{ ' cheio casa' if v.status == 'Concluído' }}" style="--i: {{ loop.index0 }}"></span>{% endfor %}</span>
+              <small>{{ feitas }} de {{ ativas_pr|length }}</small>
+            </div>
+          {% endif %}
         </header>
         <ol class="visitas">
           {% for v in minhas %}
@@ -48,7 +55,7 @@
               </div>
               <div class="v-corpo">
                 <div class="v-pet">
-                  <span class="plaq c{{ v.pet|cor }}" aria-hidden="true">{{ v.pet[:1] }}</span>
+                  {% if v.foto %}<img class="plaq foto" src="{{ url_for('foto', nome=v.foto) }}" alt="" loading="lazy">{% else %}<span class="plaq c{{ v.pet|cor }}" aria-hidden="true">{{ v.pet[:1] }}</span>{% endif %}
                   <span><b><a href="{{ url_for('perfil_pet', id=v.pet_id) }}">{{ v.pet }}</a></b><small>{{ v.servico or v.motivo or 'Atendimento' }}{% if v.preco is not none %}, {{ v.preco|brl }}{% endif %}{% if v.origem == 'tutor' %}. Pedido pelo app{% endif %}</small></span>
                 </div>
                 <p class="v-end"><svg class="i"><use href="#i-pin"/></svg>{{ v.endereco or 'Endereço não informado' }}</p>

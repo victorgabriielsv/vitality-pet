@@ -2,6 +2,10 @@
 {% block titulo %}{{ pet.nome }}{% endblock %}
 {% set selo = {'Agendado':'agendado','Concluído':'concluido','Cancelado':'cancelado'} %}
 {% block capa %}
+  {% set fotos_pet = [] %}
+  {% for a in atendimentos %}{% for c in a.acomps if c.foto %}{% set _ = fotos_pet.append(c) %}{% endfor %}{% endfor %}
+  {% set retrato = fotos_pet|sort(attribute='criado_em', reverse=true)|first if fotos_pet else None %}
+  {% if retrato %}<img class="t-fundo" src="{{ url_for('foto', nome=retrato.foto) }}" alt="">{% endif %}
   <div class="t-capa">
     <a class="t-voltar" href="{{ url_for('tutor.inicio') }}"><svg class="i"><use href="#i-left"/></svg>Meus pets</a>
     <div class="capa-linha">

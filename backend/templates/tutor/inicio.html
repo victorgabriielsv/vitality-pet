@@ -18,7 +18,8 @@
   {% if p %}
     <article class="tiquete" aria-label="Próximo cuidado">
       <div class="tq-topo">
-        <span class="plaq g c{{ p.pet|cor }}" aria-hidden="true">{{ p.pet[:1] }}</span>
+        {% set fp = fotos|selectattr('pet_id', 'equalto', p.pet_id)|first %}
+        {% if fp %}<img class="tq-foto" src="{{ url_for('foto', nome=fp.foto) }}" alt="">{% else %}<span class="plaq g c{{ p.pet|cor }}" aria-hidden="true">{{ p.pet[:1] }}</span>{% endif %}
         <div><small>Próximo cuidado</small><h2>{{ p.servico or p.motivo or 'Atendimento' }} de {{ p.pet }}</h2></div>
       </div>
       <div class="tq-corte" aria-hidden="true"></div>
@@ -65,8 +66,10 @@
     <ul class="t-pets">
       {% for p in pets %}
         <li>
-          <a href="{{ url_for('tutor.pet', id=p.id) }}">
-            <span class="plaq g c{{ p.nome|cor }}" aria-hidden="true">{{ p.nome[:1] }}</span>
+          {% set fp = fotos|selectattr('pet_id', 'equalto', p.id)|first %}
+          <a href="{{ url_for('tutor.pet', id=p.id) }}" class="{{ 'com-foto' if fp }}">
+            {% if fp %}<img class="t-pet-foto" src="{{ url_for('foto', nome=fp.foto) }}" alt="" loading="lazy">
+            {% else %}<span class="plaq g c{{ p.nome|cor }}" aria-hidden="true">{{ p.nome[:1] }}</span>{% endif %}
             <b>{{ p.nome }}</b>
             <small>{{ p.especie }}{% if p.idade %}, {{ p.idade }}{% endif %}</small>
           </a>

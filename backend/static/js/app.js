@@ -30,6 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const hojeStr = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   $$("[data-hoje]").forEach((el) => (el.textContent = cap(longa.format(new Date()))));
+  // saudação pela hora do aparelho: bom dia até 12h, boa tarde até 18h, boa noite depois
+  const h = agora.getHours();
+  $$("[data-saudacao]").forEach((el) => (el.textContent = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"));
   $$("[data-dia]").forEach((el) => {
     const d = el.dataset.dia;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
@@ -218,6 +221,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (alvo) { abrir(alvo); alvo.scrollIntoView({ block: "center" }); }
 });
 
+// Concluir: retorno imediato no botão enquanto a página envia
+document.querySelectorAll('form input[name="status"][value="Concluído"]').forEach((i) =>
+  i.form.addEventListener("submit", () => { const b = i.form.querySelector("button"); if (b) { b.classList.add("concluindo"); b.lastChild.textContent = "Concluindo"; } }),
+);
+
 // Ctrl K (ou Cmd K) leva o cursor para a busca de tutor, em qualquer tela
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -260,6 +268,10 @@ if (painelDia) {
       a.dataset.seleciona === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
     todos(".cartao").forEach((c) => (c.hidden = c.dataset.cartao !== id));
     arrumaRotulos();
+    // uma coluna: o destaque fica acima da fila; se saiu da tela, sobe até ele
+    const c = document.querySelector(`.cartao[data-cartao="${id}"]`);
+    if (c && matchMedia("(max-width: 1180px)").matches && c.getBoundingClientRect().top < 0)
+      c.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   };
   painelDia.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-seleciona]");
@@ -275,8 +287,13 @@ if (painelDia) {
       const f = b.dataset.filtro;
       const mostra = (el) => f === "tudo" || (f === "casa" && el.dataset.tipo === "casa") ||
         (f === "loja" && el.dataset.tipo === "loja") || f === "rota:" + el.dataset.rota;
-      todos(".dia-lista li[data-id]").forEach((li) => (li.hidden = !mostra(li)));
-      todos(".rota-linha").forEach((r) => (r.hidden = !(f === "tudo" || f === r.dataset.tipo || f === "rota:" + r.dataset.rota)));
+      // o que volta a aparecer entra de leve (classe .volta), para o olho ver o que mudou
+      const muda = (el, esconde) => {
+        if (el.hidden && !esconde) { el.classList.remove("volta"); void el.offsetWidth; el.classList.add("volta"); }
+        el.hidden = esconde;
+      };
+      todos(".dia-lista li[data-id]").forEach((li) => muda(li, !mostra(li)));
+      todos(".rota-linha").forEach((r) => muda(r, !(f === "tudo" || f === r.dataset.tipo || f === "rota:" + r.dataset.rota)));
       const visivel = todos(".dia-lista li[data-id]").find((li) => !li.hidden);
       if (visivel && !todos(".dia-lista li.sel").some((li) => !li.hidden)) seleciona(visivel.dataset.id);
       arrumaRotulos();
@@ -304,6 +321,17 @@ if (painelDia) {
       });
     });
   };
+  /* "agora" na linha das horas (8h às 19h): uma linha de sol atravessa as rotas */
+  const eixo = document.querySelector(".eixo");
+  const agoraH = new Date(), x = ((agoraH.getHours() + agoraH.getMinutes() / 60) - 8) / 11 * 100;
+  if (eixo && x > 0 && x < 100) {
+    const rot = document.createElement("span");
+    rot.className = "agora-rot"; rot.textContent = "agora"; rot.style.left = x + "%";
+    eixo.insertBefore(rot, eixo.lastElementChild); // 8h e 19h continuam primeiro e último
+    // a pílula "agora" esconde o rótulo de hora que ficaria por baixo dela
+    eixo.querySelectorAll("span:not(.agora-rot)").forEach((s) => { s.style.visibility = Math.abs(parseFloat(s.style.left) - x) < 4.5 ? "hidden" : ""; });
+    todos(".trilho").forEach((tr) => { const l = document.createElement("span"); l.className = "agora-linha"; l.style.left = x + "%"; tr.prepend(l); });
+  }
   arrumaRotulos();
   let espera;
   addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(arrumaRotulos, 120); });

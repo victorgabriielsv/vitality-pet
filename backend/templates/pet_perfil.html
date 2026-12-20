@@ -15,24 +15,26 @@
   <div class="ficha-grade">
     <div class="ficha-col">
       <article class="carteira" aria-label="Carteirinha de {{ pet.nome }}">
-        {% if retrato %}
-          <img class="retrato" src="{{ url_for('foto', nome=retrato.foto) }}" alt="Foto de {{ pet.nome }}">
-        {% else %}
-          <div class="retrato c{{ pet.nome|cor }}" aria-hidden="true"><span>{{ pet.nome[:1] }}</span></div>
-        {% endif %}
-        <div class="dados">
-          <div class="dados-topo">
-            {% if resumo.ultimo %}<span class="carimbo">Último cuidado<small>{{ resumo.ultimo[8:10] }}/{{ resumo.ultimo[5:7] }}/{{ resumo.ultimo[:4] }}</small></span>{% endif %}
+        <div class="capa-pet{{ ' sem-foto c' ~ (pet.nome|cor) if not retrato }}">
+          {% if retrato %}
+            <img class="retrato" src="{{ url_for('foto', nome=retrato.foto) }}" alt="Foto de {{ pet.nome }}">
+          {% else %}
+            <div class="retrato" aria-hidden="true"><span>{{ pet.nome[:1] }}</span></div>
+          {% endif %}
+          <div class="capa-nome">
+            {% if resumo.ultimo %}<span class="carimbo">Último cuidado em {{ resumo.ultimo[8:10] }}/{{ resumo.ultimo[5:7] }}/{{ resumo.ultimo[:4] }}</span>{% endif %}
+            <h1>{{ pet.nome }}</h1>
+            <p class="raca">{{ pet.especie }}{% if pet.raca %}, {{ pet.raca }}{% endif %}{% if idade %}, {{ idade }}{% endif %}</p>
           </div>
-          <h1>{{ pet.nome }}</h1>
-          <p class="raca">{{ pet.especie }}{% if pet.raca %}, {{ pet.raca }}{% endif %}{% if idade %}, {{ idade }}{% endif %}</p>
+        </div>
+        <div class="dados">
           <dl>
             <div><dt>Tutor</dt><dd>{{ pet.tutor }}</dd></div>
             {% if pet.telefone %}<div><dt>Telefone</dt><dd>{{ pet.telefone }}</dd></div>{% endif %}
             {% if pet.data_nascimento %}<div><dt>Nascimento</dt><dd>{{ pet.data_nascimento[8:10] }}/{{ pet.data_nascimento[5:7] }}/{{ pet.data_nascimento[:4] }}</dd></div>{% endif %}
-            <div><dt>Atendimentos</dt><dd>{{ resumo.feitos }} {{ 'feito' if resumo.feitos == 1 else 'feitos' }}</dd></div>
-            <div><dt>Em casa</dt><dd>{{ resumo.em_casa }} {{ 'visita' if resumo.em_casa == 1 else 'visitas' }}</dd></div>
-            <div><dt>Fotos</dt><dd>{{ resumo.fotos }} {{ 'enviada' if resumo.fotos == 1 else 'enviadas' }}</dd></div>
+            <div class="num"><dt>Atendimentos</dt><dd><b>{{ resumo.feitos }}</b> {{ 'feito' if resumo.feitos == 1 else 'feitos' }}</dd></div>
+            <div class="num"><dt>Em casa</dt><dd><b>{{ resumo.em_casa }}</b> {{ 'visita' if resumo.em_casa == 1 else 'visitas' }}</dd></div>
+            <div class="num"><dt>Fotos</dt><dd><b>{{ resumo.fotos }}</b> {{ 'enviada' if resumo.fotos == 1 else 'enviadas' }}</dd></div>
           </dl>
           {% if pet.tutor_endereco %}<p class="end"><svg class="i"><use href="#i-pin"/></svg>{{ pet.tutor_endereco }}</p>{% endif %}
         </div>

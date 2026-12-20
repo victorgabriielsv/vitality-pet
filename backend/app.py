@@ -532,7 +532,9 @@ def alternar_servico(id):
 # ---------------- Vitality em Casa ----------------
 SQL_VISITAS = """SELECT a.id,a.data_hora,a.status,a.endereco,a.profissional_id,a.motivo,
        t.nome tutor,t.telefone,p.id pet_id,p.nome pet,p.especie,a.origem,
-       s.nome servico,s.preco,COALESCE(s.duracao_min,60) duracao_min,pr.nome profissional
+       s.nome servico,s.preco,COALESCE(s.duracao_min,60) duracao_min,pr.nome profissional,
+       (SELECT c.foto FROM acompanhamentos c JOIN agendamentos a2 ON a2.id=c.agendamento_id
+         WHERE a2.pet_id=p.id AND c.foto IS NOT NULL ORDER BY c.criado_em DESC LIMIT 1) foto
   FROM agendamentos a
   JOIN tutores t ON t.id=a.tutor_id JOIN pets p ON p.id=a.pet_id
   LEFT JOIN servicos s ON s.id=a.servico_id
