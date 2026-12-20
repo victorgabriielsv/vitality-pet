@@ -95,11 +95,11 @@ def copiar_foto(arquivo, pasta_upload):
     return nome
 
 
-def main():
+def main(copiar=True):
     db_path = Path(app.config["DATABASE_PATH"])
     pasta_upload = Path(app.config["UPLOAD_DIR"])
     pasta_upload.mkdir(parents=True, exist_ok=True)
-    if db_path.exists():
+    if db_path.exists() and copiar:
         copia = db_path.with_name(f"{db_path.stem}.antes-demo-{datetime.now():%Y%m%d-%H%M}.sqlite")
         shutil.copy(db_path, copia)
         print(f"Cópia do banco atual: {copia.name}")

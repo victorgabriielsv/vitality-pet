@@ -1,6 +1,31 @@
 # Vitality Pet — Sistema de Gestão Veterinária
 Projeto em Python Flask + **SQLite**.
 
+Sistema para pet shop: a equipe organiza o dia na loja e as visitas em casa, e o tutor agenda e acompanha o pet pelo celular.
+
+## Como fica
+
+**Hoje**: o dia da equipe, com o próximo atendimento, as rotas de quem vai até a casa dos tutores e o que já foi feito.
+
+![Tela Hoje](docs/telas/hoje.png)
+
+**Vitality em Casa**: as visitas de cada profissional, com endereço, deslocamento e fotos depois do atendimento.
+
+![Tela Vitality em Casa](docs/telas/em-casa.png)
+
+**Pets**: cada pet com a foto do último atendimento.
+
+![Tela Pets](docs/telas/pets.png)
+
+**Área do tutor**: entrar e acompanhar o pet pelo celular.
+
+<p>
+  <img src="docs/telas/tutor-entrar.png" alt="Entrar na área do tutor" width="62%">
+  <img src="docs/telas/tutor-celular.png" alt="Área do tutor no celular" width="30%">
+</p>
+
+Os tutores, pets, telefones e endereços das telas são fictícios. As fotos dos pets são do [Unsplash](https://unsplash.com/license).
+
 ## Executar
 1. Instale Python 3.10+ (o SQLite já vem junto com o Python — não precisa instalar servidor de banco).
 2. Abra o terminal na pasta `backend/`.
@@ -10,6 +35,10 @@ Projeto em Python Flask + **SQLite**.
 6. Execute `python app.py` e acesse `http://127.0.0.1:5000`.
 
 O arquivo `database/vitality_pet.sqlite` é criado automaticamente na primeira execução, a partir de `database/vitality_pet.sql`.
+Na primeira execução ele já vem com a demonstração: 9 tutores, 11 pets com foto, histórico e o dia de hoje cheio, igual às telas acima. Para começar vazio, coloque `DEMO=0` no `.env`.
+Para refazer a demonstração com as datas do dia (por exemplo, antes de apresentar), dê dois cliques em `preparar-demonstracao.bat`. As fotos ficam em `demo/fotos/`: troque um arquivo mantendo o nome para trocar a foto daquele pet.
+
+**Para entrar:** equipe com `admin@vitalitypet.com` e senha `Admin@123`; área do tutor (`/tutor`) com `ana@email.com` e senha `Teste@123`. São contas de demonstração.
 Para apagar tudo e recriar o banco com os dados demonstrativos: `python init_db.py` (dentro de `backend/`).
 Também dá para abrir o banco no DB Browser for SQLite ou rodar `sqlite3 vitality_pet.sqlite < vitality_pet.sql`.
 

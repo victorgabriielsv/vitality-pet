@@ -14,6 +14,7 @@ from flask import (
     jsonify,
 )
 from werkzeug.security import check_password_hash
+import os
 import sqlite3
 from functools import wraps
 from config import Config
@@ -34,7 +35,7 @@ from regras import (
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.config.from_object(Config)
-init_db(app.config["DATABASE_PATH"], app.config["SQL_SCRIPT_PATH"])
+BANCO_NOVO = init_db(app.config["DATABASE_PATH"], app.config["SQL_SCRIPT_PATH"])
 migrar(app.config["DATABASE_PATH"])
 app.jinja_env.filters["brl"] = brl
 # Cor fixa da plaquinha de cada pet (1 a 6), igual em todas as telas
@@ -342,7 +343,10 @@ def pets():
     return render_template(
         "pets.html",
         pets=query(
-            "SELECT p.*,t.nome tutor FROM pets p JOIN tutores t ON t.id=p.tutor_id ORDER BY p.nome"
+            """SELECT p.*,t.nome tutor,
+                (SELECT c.foto FROM acompanhamentos c JOIN agendamentos a2 ON a2.id=c.agendamento_id
+                 WHERE a2.pet_id=p.id AND c.foto IS NOT NULL ORDER BY c.criado_em DESC LIMIT 1) foto
+               FROM pets p JOIN tutores t ON t.id=p.tutor_id ORDER BY p.nome"""
         ),
         tutores=query("SELECT id,nome FROM tutores ORDER BY nome"),
     )
@@ -782,4 +786,9 @@ def api_pets(tutor_id):
 
 
 if __name__ == "__main__":
+    # Na primeira vez que o sistema abre, o banco já vem com a demonstração (tutores, pets com foto e o dia cheio).
+    # Para começar vazio, defina DEMO=0 no .env.
+    if BANCO_NOVO and os.getenv("DEMO", "1") != "0":
+        import popular_demo
+        popular_demo.main(copiar=False)
     app.run(debug=True)
